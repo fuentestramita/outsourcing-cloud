@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "D:\\ARCHIVOS\\PROYECTOS\\TRAMITA\\outsourcing",
+      "D:\\ARCHIVOS\\PROYECTOS\\TRAMITA_2025\\EXTRANET.TRAMITA.CL"
+    ],
+    "deny": [
+      "Edit(//d/ARCHIVOS/PROYECTOS/TRAMITA/outsourcing/**)",
+      "Edit(//D/ARCHIVOS/PROYECTOS/TRAMITA_2025/EXTRANET.TRAMITA.CL/**)"
+    ]
+  }
+}

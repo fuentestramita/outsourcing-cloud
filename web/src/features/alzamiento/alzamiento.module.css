@@ -1,0 +1,29 @@
+.botonesFiltro {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: flex-start;
+}
+
+/* Two groups side by side that stack on narrow screens. */
+.columnas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.columnas > * {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+/* A link next to a read-only field. */
+.enlaceCampo {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 5px;
+}
+
+/* The products of the plate, one per line. */
+.notificacion {
+  white-space: pre-line;
+}

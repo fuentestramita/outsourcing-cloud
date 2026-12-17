@@ -1,0 +1,34 @@
+.identificador {
+  font-weight: 600;
+}
+
+.resultado {
+  margin-top: 16px;
+}
+
+.subtitulo {
+  margin: 16px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1b2430;
+}
+
+.encabezadoTabla {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aviso {
+  margin: 0 0 8px;
+  color: #5a6676;
+}
+
+.tabla {
+  margin-bottom: 16px;
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}

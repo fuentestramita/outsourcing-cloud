@@ -1,0 +1,10 @@
+.identificador {
+  font-weight: 600;
+}
+
+.tabla {
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}

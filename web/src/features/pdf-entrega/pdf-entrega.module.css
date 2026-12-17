@@ -1,0 +1,9 @@
+.botones {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.resultado {
+  margin-top: 16px;
+}

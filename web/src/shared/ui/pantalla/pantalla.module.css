@@ -1,0 +1,30 @@
+.barraSuperior,
+.barraInferior {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.barraSuperior {
+  margin: -4px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #cfd6df;
+}
+
+.barraInferior {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #cfd6df;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ayuda {
+  margin: 4px 0 16px;
+  color: #5a6676;
+}

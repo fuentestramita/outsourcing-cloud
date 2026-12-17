@@ -1,0 +1,45 @@
+.identificador {
+  font-weight: 600;
+}
+
+.tabla {
+  margin-bottom: 16px;
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Already sent (cssRowRepeated in the ASP); the "Ya enviado" chip says it in text too. */
+.enviado {
+  background: #fff8e6;
+}
+
+.resumen {
+  margin: 0;
+  align-self: center;
+  color: #5a6676;
+}
+
+.botones {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: flex-start;
+}
+
+.aviso {
+  margin: 0 0 8px;
+  color: #1b2430;
+}
+
+.previa {
+  width: 100%;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  border: 1px solid #9aa6b5;
+  border-radius: 4px;
+  padding: 6px;
+  background: #f5f7fa;
+  overflow-x: scroll;
+  resize: vertical;
+}

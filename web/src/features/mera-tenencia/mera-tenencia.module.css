@@ -1,0 +1,43 @@
+.botonesFiltro {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: flex-start;
+}
+
+/* Two groups side by side that stack on narrow screens. */
+.columnas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.columnas > * {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+/* Button next to a field (the "?" of the ASP that looks up the name of a RUT). */
+.botonCampo {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* The products of the plate, one per line. */
+.notificacion {
+  white-space: pre-line;
+}
+
+/* PPUs of the contract. */
+.tabla {
+  margin-bottom: 10px;
+  max-width: 760px;
+}
+
+/* Plate that already has a Mera Tenencia (cssRowError of the ASP), also said in text. */
+.yaExiste {
+  color: #b42318;
+}
+
+.agregar {
+  margin-top: 8px;
+}

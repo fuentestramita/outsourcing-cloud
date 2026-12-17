@@ -1,0 +1,31 @@
+.identificador {
+  font-weight: 600;
+}
+
+/* Reviewed rows ("R"): white on red, as the ASP. The cell also shows the text "R". */
+.revisado {
+  background: #b42318;
+  color: #ffffff;
+}
+
+.botonesFiltro {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.tabla {
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.soloLectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,53 @@
+.identificador {
+  font-weight: 600;
+}
+
+.botonesFiltro {
+  display: flex;
+  flex: 1 1 320px;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.exportar {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.totales {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+  margin: 0 0 8px;
+}
+
+.totales div {
+  display: flex;
+  gap: 8px;
+}
+
+.totales dt {
+  color: #5a6676;
+}
+
+.totales dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.tabla {
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.aviso {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #b42318;
+  border-radius: 4px;
+  background: #fff7f6;
+  color: #1b2430;
+}

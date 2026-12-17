@@ -1,0 +1,38 @@
+.identificador {
+  font-weight: 600;
+}
+
+.monto {
+  white-space: nowrap;
+}
+
+.botonesFiltro {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.exportar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.tabla {
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.aviso {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #b42318;
+  border-radius: 4px;
+  background: #fff7f6;
+  color: #1b2430;
+}

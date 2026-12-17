@@ -1,0 +1,21 @@
+/* Wide enough for dd/mm/aaaa plus the calendar button, not the whole column (CLAUDE.md §7.1). */
+.campo {
+  max-width: 150px;
+}
+
+.boton {
+  margin-inline-end: -6px;
+  height: 22px;
+  width: 22px;
+}
+
+.calendario {
+  width: 280px;
+}
+
+.pie {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 6px;
+  border-top: 1px solid #cfd6df;
+}

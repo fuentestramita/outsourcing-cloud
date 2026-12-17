@@ -1,0 +1,4 @@
+/* Read-only fields: light grey background, still selectable and copyable (CLAUDE.md §7.1 rule 6). */
+.soloLectura {
+  background: #f3f5f8;
+}

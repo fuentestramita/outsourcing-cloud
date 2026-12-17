@@ -1,0 +1,83 @@
+.identificador {
+  font-weight: 600;
+}
+
+.tabla {
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.resumen {
+  margin: 8px 0 0;
+  color: #5a6676;
+}
+
+/* Print page (lstReporteValijaPrint.asp): only the list, on a white page. */
+.hojaImpresion {
+  min-height: 100vh;
+  padding: 16px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 12px;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tablaImpresion {
+  border-collapse: collapse;
+}
+
+.tablaImpresion th,
+.tablaImpresion td {
+  padding: 3px 6px;
+  border: 1px solid #9aa6b5;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tablaImpresion th {
+  background: #dfe5ec;
+  font-weight: 600;
+}
+
+.tablaImpresion tbody tr:nth-child(even) {
+  background: #f4f6f9;
+}
+
+.mensajeImpresion {
+  color: #5a6676;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+
+  .hojaImpresion {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .tablaImpresion th,
+  .tablaImpresion tbody tr:nth-child(even) {
+    print-color-adjust: exact;
+  }
+
+  .tablaImpresion thead {
+    display: table-header-group;
+  }
+
+  .tablaImpresion tr {
+    break-inside: avoid;
+  }
+}

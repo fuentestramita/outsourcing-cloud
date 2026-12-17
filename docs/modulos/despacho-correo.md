@@ -1,0 +1,31 @@
+# Despacho Correo (impresión masiva y reimpresión)
+
+ASP: `printDespachoCorreo.asp` y `pagPrintDespachoCorreo.asp` · API: `GET /api/despacho-correo/pendientes`, `POST /api/despacho-correo/masivo`, `GET /api/despacho-correo/reimpresion`, `POST /api/despacho-correo/reimpresion/:id` · Web: `/despacho-correo`, `/despacho-correo/reimprimir` y la vista de impresión `/despacho-correo/imprimir[/:id]` · Scripts: 037 (EXECUTE sobre los 4 SP, sin cambios) · Permisos: `despachoCorreo.imprimir` y `despachoCorreo.reimprimir` (perfiles 0, 1 y 3) · Digitación: no (el ASP no la registra)
+
+> Estado: 🟨 hecho; 037 aplicado y probado en lectura (2026-12-16). Pendiente la revisión del usuario (imprimir en el navegador). Decisiones del usuario (2026-12-16): masivo de todos los clientes; marcar al abrir la impresión, como el ASP; reimpresión igual que el ASP; código de barras dibujado por el sistema.
+
+## 1. Mapeo ASP → sistema nuevo
+
+| Original | Nuevo | Se conserva | Cambia |
+|---|---|---|---|
+| "Imprimir Despacho Correo Masivo": `printDespachoCorreo.asp` en la misma ventana; imprime y marca al cargar | Pantalla `/despacho-correo` con la cantidad de pendientes y el botón Imprimir, que abre la vista de impresión en ventana aparte | `spSelDespachosImpresion(-1)`: pendientes de **todos los clientes** (decisión del usuario). Al generar la vista se marcan con `spLimpiaDespachoCorreo` (trámites P y T) y `spLimpiaDespachoCorreoDocumento` (documentos, Z), antes de imprimir (decisión del usuario) | La pantalla avisa que quedan marcados aunque se cancele la impresión. La vista se pide con `POST` (modifica datos) y una sola vez |
+| Hoja de despacho (HTML + `window.print()`) | `ImprimirDespachosPage` fuera del layout, una hoja por página | Textos, orden y reglas del ASP: banco, PPU con dígito, "N° Entrega : correlativo/año", fecha del día, tipo; código (el del Padrón si la hoja es para el Padrón); Cliente, N° Operacion, Dirección, Contacto y Teléfono; en Transferencia en mayúsculas y, con Cesión de Derechos, los datos del adquirente; lista de documentos según el producto; recuadro de recepción y línea de contacto | — |
+| Código de barras con la fuente IDAutomationHC39M (instalada en cada PC) | Code 39 dibujado en SVG (`shared/lib/code39.ts`, probado), con el código legible debajo | Misma simbología (Code 39) y mismo código | No depende de fuentes instaladas (decisión del usuario). Si un código tuviera caracteres que Code 39 no admite, se imprime solo el texto |
+| Variables de la hoja que no se limpian entre filas | Cada hoja usa solo sus datos | — | En el ASP una marca de una hoja anterior (por ejemplo "Solicitud de Transferencia") podía aparecer en la siguiente de otro producto. Productos sin rama en el ASP (M, R, A, D) imprimían los datos de la hoja anterior: ahora sale solo el encabezado, sin destinatario ni documentos, y no se marcan (igual que el ASP) |
+| "re-Imprimir Despacho Correo": `pagPrintDespachoCorreo.asp`, 120 filas por página | Listado `/despacho-correo/reimprimir` con Filtros (Productos, Año proceso, PPU), paginado (25/50/100) | `spListaImpresionDespachoCorreo` sin cambios: trámites del **cliente activo** con código de despacho, orden por ID descendente; títulos `#`, `Producto`, `PPU` (sin dígito, como el ASP) y botón Imprimir | El SP devuelve una fila de más por página (de `@Inicio` a `@Inicio + @Cantidad`); la API pide `@Cantidad = tamaño − 1`. `@Inicio` es `smallint`: más allá de la fila 32.767 la API pide acotar con los filtros |
+| Reimprimir: `printDespachoCorreo.asp?MaestroID=` | `POST /api/despacho-correo/reimpresion/:id` y vista en ventana aparte | Igual que el ASP (decisión del usuario): `spSelDespachosImpresion(id)` y se vuelve a marcar. El SP busca el número en trámites y en documentos, así que puede salir también la hoja de un documento con el mismo número | La API exige que el trámite sea del cliente activo (si no, 404) |
+
+**Fuera de alcance:** "PDF Entrega" (`lstPDFEntrega.asp`) no es parte de este módulo: solo busca un PDF en el disco compartido; tiene su propia ficha, [pdf-entrega.md](pdf-entrega.md).
+
+## 2. Decisiones y excepciones
+
+- **Masivo sin cliente activo:** como el ASP, imprime los pendientes de todos los clientes. La reimpresión sí exige cliente activo.
+- **Marcar al abrir:** decisión del usuario, igual que el ASP. Para volver a imprimir una hoja se usa la reimpresión.
+- **Reimpresión con el SP original:** decisión del usuario, aun sabiendo que puede traer la hoja de un documento con el mismo número. La comprobación de pertenencia evita al menos reimprimir trámites de otro cliente.
+
+## 3. Estado y deuda técnica
+
+- **Probado:** API con BD falsa (perfil 4 → 403, perfil 1 sí; pendientes sin marcar; masivo con las reglas de cada producto, sin arrastrar marcas entre hojas, y marcado con el SP de trámites o de documentos; productos sin rama no se marcan; listado de reimpresión con los parámetros del SP y 409 sin cliente; reimpresión propia y 404 ajena; filtros inválidos → 400). Web: cantidad y aviso, ventana aparte, sin impresión cuando no hay pendientes; listado con columnas del ASP y reimpresión; vista de impresión fuera del layout que pide las hojas una sola vez y llama a `window.print()`; Code 39 (tabla verificada: 44 patrones distintos de 9 elementos con 3 anchos). Lint, typecheck y build en verde.
+- **Datos locales** (lectura previa, 2026-12-16): 631 pendientes, todos de Transferencia; códigos de 20 caracteres alfanuméricos (válidos en Code 39).
+- **Prueba de humo de solo lectura** (BD local, 2026-12-16; sin llamar a la impresión, que marca): pendientes 631 en 0,32 s; las 631 hojas se arman sin error (0,13 s), todas con código válido en Code 39, destinatario y PPU, de 1 a 7 documentos. Reimpresión: cliente 2 con 17.975 trámites y cliente 3 con 827 (todos los años), páginas de 50 sin filas repetidas entre páginas (0,3–0,4 s); el filtro por PPU encuentra la fila; la lectura del ID de la primera fila trae solo su hoja (sin documento con el mismo número). Con el año actual (valor por defecto, como el ASP) la copia local no tiene filas.
+- **Falta** la revisión del usuario: imprimir en el navegador y comparar una hoja con la del ASP (lector de código de barras incluido). Ojo: abrir la impresión masiva **marca** los pendientes de la BD donde se pruebe.

@@ -1,0 +1,16 @@
+.identificador {
+  font-weight: 600;
+}
+
+.botonesFiltro {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.tabla {
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}

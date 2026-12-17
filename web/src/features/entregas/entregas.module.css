@@ -1,0 +1,163 @@
+.identificador {
+  font-weight: 600;
+}
+
+.tabla {
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.resumen {
+  margin: 0;
+  align-self: center;
+  color: #5a6676;
+}
+
+.tituloSeleccion {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Delivery sheet (the ASP pages after "Imprimir"): white page, black text. */
+.hoja {
+  min-height: 100vh;
+  padding: 16px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 12px;
+}
+
+.hoja p {
+  margin: 0 0 4px;
+}
+
+.cabeceraHoja {
+  display: grid;
+  grid-template-columns: 150px 1fr 150px;
+  align-items: start;
+  margin-bottom: 8px;
+}
+
+.marca {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tituloHoja {
+  margin: 0;
+  font-size: 16px;
+  text-align: center;
+}
+
+.codigo {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.version {
+  text-align: right;
+}
+
+.correlativo {
+  font-weight: 600;
+  text-align: right;
+}
+
+.clienteFecha {
+  display: flex;
+  justify-content: space-between;
+}
+
+.pagina {
+  padding-top: 15px;
+}
+
+.tablaHoja {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tablaHoja th,
+.tablaHoja td {
+  height: 18px;
+  padding: 2px 4px;
+  border: 1px solid #000000;
+  text-align: center;
+  vertical-align: top;
+}
+
+.tablaHoja thead th {
+  background: #dfe5ec;
+}
+
+.tablaHoja tbody tr:nth-child(even) {
+  background: #f4f6f9;
+}
+
+.total th {
+  text-align: left;
+}
+
+.tablaHoja td.numero {
+  text-align: right;
+}
+
+.observacionesHoja {
+  width: 450px;
+  margin-left: auto;
+  padding: 6px;
+  border: 1px solid #c0c0c0;
+  border-top: 0;
+}
+
+.textoObservaciones {
+  min-height: 3em;
+  white-space: pre-wrap;
+}
+
+.numeroPagina {
+  text-align: right;
+}
+
+.recibe,
+.leyenda {
+  padding-top: 15px;
+}
+
+.leyenda {
+  color: #5a6676;
+}
+
+.mensajeHoja {
+  color: #5a6676;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+
+  .hoja {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .tablaHoja thead th,
+  .tablaHoja tbody tr:nth-child(even) {
+    print-color-adjust: exact;
+  }
+
+  /* One sheet per page, as cssSaltoDePagina of the ASP. */
+  .pagina + .pagina {
+    break-before: page;
+  }
+
+  .tablaHoja tr {
+    break-inside: avoid;
+  }
+}

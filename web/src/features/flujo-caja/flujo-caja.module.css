@@ -1,0 +1,53 @@
+.identificador {
+  font-weight: 600;
+}
+
+.botonesFiltro {
+  display: flex;
+  flex: 1 1 320px;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.exportar {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.seccion {
+  margin: 0 0 16px;
+}
+
+.subtitulo {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1b2430;
+}
+
+.tabla {
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.total {
+  font-weight: 600;
+}
+
+.filaTotal td {
+  font-weight: 600;
+  background: #f3f5f8;
+}
+
+.indicacion {
+  margin: 0 0 16px;
+  color: #5a6676;
+}
+
+.cargando {
+  display: block;
+  margin: 16px 0;
+}

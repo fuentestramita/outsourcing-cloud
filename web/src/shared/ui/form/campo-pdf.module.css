@@ -1,0 +1,52 @@
+/* PDF field: read-only name and the link that opens it. */
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A button that looks like a link (see EnlacePdf). */
+.enlace {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #1f4f99;
+  text-decoration: underline;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.enlace:focus-visible {
+  outline: 2px solid #1f5fbf;
+  outline-offset: 2px;
+}
+
+/* PDF icon of a list cell (see CeldaPdf): red, opens the file. */
+.icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #b42318;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icono:hover {
+  color: #8a1a12;
+}
+
+.icono:focus-visible {
+  outline: 2px solid #1f5fbf;
+  outline-offset: 2px;
+}
