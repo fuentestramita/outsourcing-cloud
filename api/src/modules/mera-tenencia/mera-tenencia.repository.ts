@@ -16,7 +16,7 @@ const texto = z.string().nullable();
 const bit = z.boolean().nullable();
 const numero = z.coerce.number().nullable();
 
-// spTraeDatosMeraTenencia_v2 (db/scripts/044).
+// spTraeDatosMeraTenencia_v2 (db/scripts/044 and 053).
 const filaDatos = z.object({
   DesdePrimera: z.boolean(),
   MaestroID: z.coerce.number().int(),
@@ -145,6 +145,8 @@ export interface GuardarMeraTenencia {
 export interface MeraTenenciaRepository {
   /** The Mera Tenencia of the client with that PPU or, without one, its Primera Inscripción. */
   datos(clienteId: number, ppu: string): Promise<MeraTenenciaRow | null>;
+  /** That Mera Tenencia, only if it belongs to the client. */
+  datosPorId(clienteId: number, id: number): Promise<MeraTenenciaRow | null>;
   /** First Mera Tenencia (with PPU) of the contract: it fills the form of the search by contract. */
   datosContrato(clienteId: number, nroOperacion: string): Promise<MeraTenenciaRow | null>;
   /** Plates of the contract: its Mera Tenencias and the Primeras Inscripciones without one. */
@@ -153,25 +155,34 @@ export interface MeraTenenciaRepository {
   primera(clienteId: number, ppu: string): Promise<PrimeraRow | null>;
   /** Name of the last person with that RUT (the "?" next to R.U.T. Mero Tenendor). */
   nombrePorRut(rut: string): Promise<string | null>;
+  /** Returns the ID of the saved Mera Tenencia. */
   guardar(datos: GuardarMeraTenencia): Promise<number>;
 }
 
 const statusId = z.object({ Status: z.coerce.number().int().positive() });
 
 export function createMeraTenenciaRepository(db: ProcExecutor): MeraTenenciaRepository {
-  const leerDatos = async (clienteId: number, ppu: string | null, nroOperacion: string | null) => {
+  const leerDatos = async (
+    clienteId: number,
+    busca: { ppu: string } | { nroOperacion: string } | { id: number },
+  ) => {
     const { rows } = await execProc<unknown>(db, PROC.datos, {
       ClienteID: { type: ID, value: clienteId },
-      PPU: { type: sql.VarChar(8), value: ppu },
-      NroOperacion: { type: sql.VarChar(30), value: nroOperacion },
+      PPU: { type: sql.VarChar(8), value: 'ppu' in busca ? busca.ppu : null },
+      NroOperacion: {
+        type: sql.VarChar(30),
+        value: 'nroOperacion' in busca ? busca.nroOperacion : null,
+      },
+      MaestroID: { type: ID, value: 'id' in busca ? busca.id : null },
     });
     const fila = rows[0];
     return fila === undefined ? null : parseRow(PROC.datos, filaDatos, fila);
   };
 
   return {
-    datos: (clienteId, ppu) => leerDatos(clienteId, ppu, null),
-    datosContrato: (clienteId, nroOperacion) => leerDatos(clienteId, null, nroOperacion),
+    datos: (clienteId, ppu) => leerDatos(clienteId, { ppu }),
+    datosPorId: (clienteId, id) => leerDatos(clienteId, { id }),
+    datosContrato: (clienteId, nroOperacion) => leerDatos(clienteId, { nroOperacion }),
 
     async contrato(clienteId, nroOperacion) {
       const { rows } = await execProc(db, PROC.contrato, {

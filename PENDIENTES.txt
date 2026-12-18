@@ -12,20 +12,15 @@ Leyenda:
 1. LO QUE FALTA MIGRAR
 ======================================================================
 
-- Reporte de Entregas: Word e Imprimir
-  (vwLEntregaWord.asp, vwLEntregaTRWord.asp, vwLEntregaRIWord.asp, vwLEntregaTR.asp, vwLEntregaValijaWord.asp)
-  [MIGRAR] Fase de Word: generar el .docx en el servidor.
-  [DECIDIR] Entrega Valija: solo si el SP existe en producción.
+- Entrega Valija (lstReporteEntregaValija.asp, vwLEntregaValijaWord.asp)
+  [DECIDIR] Solo si el SP existe en producción (no está en la BD local).
 
 - Cambio de clave (CambioClave.asp)
   [DECIDIR] Bloqueado: espera la decisión de claves con hash (argon2id/bcrypt) y su coordinación con el ASP
             y la Extranet (CLAUDE.md §9.2). Requiere SP nuevo.
 
-- Productos: "Cargar PDF" y enlaces a los formularios de producto
-  [MIGRAR] Pendientes en la pantalla de Productos.
-
 - Páginas sin enlaces (vwListadoPrimeraInscripcion.asp y ajaxListadoPrimeraInscripcion.asp, ListaTransferencia.asp,
-  pagEntregaP.asp, printConDiv.asp, printSinDiv.asp, vwLEntregaAWord.asp, vwListadoEntregaRIWord.asp)
+  pagEntregaP.asp, printConDiv.asp, printSinDiv.asp, vwLEntregaAWord.asp)
   [DECIDIR] Propuesto no migrarlas: ninguna página, menú ni .js las abre. Falta tu confirmación.
 
 - frmTransferenciaBanco.asp
@@ -49,6 +44,8 @@ Leyenda:
   [PROBAR] Revisión general y descarga de un PDF real.
 
 - Productos (Listado Maestro)
+  [PROBAR] Enlaces de PPU y Nro.Operación a los formularios (nuevo).
+  [PROBAR] Mera Tenencia por ID (nuevo): abrir desde el listado una PPU repetida, guardar y eliminar esa.
   [PROBAR] Comparar columnas y Excel por producto con el ASP; eliminar y asignar en la UI; descarga de un PDF real.
   [PROBAR] Certificados Masivos (nuevo): imprimir y comparar con el ASP. Usa los primeros 120 registros del
            filtro, Leasing y Copec de cada uno, como el ASP.
@@ -64,6 +61,8 @@ Leyenda:
   [PROBAR] Grabar UF y costos. El script 022 lo apliqué hoy en la BD local (faltaba).
 
 - Reporte de Entregas
+  [PROBAR] "Generar Word" e "Imprimir" (nuevos): buscar por N° de entrega y un año, y comparar con el ASP. Reingreso no se
+           pudo probar con datos reales (la copia local no tiene).
   [PROBAR] Comparar con el ASP (la API no tiene permiso sobre el SP original para compararlo).
 
 - Reporte de Gestión
@@ -166,8 +165,8 @@ Leyenda:
   [TÉCNICO] Publicar api-file v2 y probar la descarga con archivos reales en todos los módulos con PDF.
 
 - Git
-  [TÉCNICO] Desde el commit inicial no se ha hecho commit: certificados, impresos y los cambios de hoy están sin
-            confirmar en develop.
+  [TÉCNICO] El commit 64208ff (certificados, impresos y Genera DVD) está en develop local, sin push. Word e Imprimir de
+            Reporte de Entregas está sin commit.
 
 - Decisiones pendientes de CLAUDE.md §9
   [DECIDIR] Claves con hash y SP nuevos (coordinado con la Extranet).
@@ -180,7 +179,7 @@ Leyenda:
 
 - Despliegue en Azure
   [TÉCNICO] Recurso privado (file share) para CERTIFICADOS_DIR e IMPRESOS_DIR, Key Vault, infraestructura como
-            código y aplicar en la nube los scripts db/scripts 001 a 051.
+            código y aplicar en la nube los scripts db/scripts 001 a 053.
   [TÉCNICO] Rotar la clave de BD que aparece en general.asp antes de publicar.
 
 - Dudas abiertas de MIGRACION.md §5

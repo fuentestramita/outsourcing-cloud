@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, sesionDePrueba } from '../../test/fake-api';
 import { renderApp } from '../../test/render-app';
+import { OTRO_REGISTRO } from '../formulario-producto/comun';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -106,6 +107,20 @@ const enviado = (calls: { key: string; body: unknown }[], key: string) =>
   calls.find((c) => c.key === key)?.body;
 
 describe('AlzamientoPage', () => {
+  it('warns when the list asked for another record of the same plate', async () => {
+    api();
+    renderApp('/alzamiento?ppu=BCDF12&registro=85');
+    expect((await screen.findAllByText(OTRO_REGISTRO)).length).toBeGreaterThan(0);
+    expect(await screen.findByText(/Se abrió el registro 80, no el 85/)).toBeInTheDocument();
+  });
+
+  it('does not warn when the opened record is the one of the list', async () => {
+    api();
+    renderApp('/alzamiento?ppu=BCDF12&registro=80');
+    expect(await screen.findByLabelText('Estado Transferencia')).toHaveValue('EN PROCESO');
+    expect(screen.queryByText(OTRO_REGISTRO)).not.toBeInTheDocument();
+  });
+
   it('opens the Alzamiento of the plate and keeps an amount that is not in the list', async () => {
     const { calls } = api();
     const user = userEvent.setup();

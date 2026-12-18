@@ -282,6 +282,7 @@ function Formulario({
   useAvisosBusqueda({
     ppuBuscada,
     encontrado: reingreso !== null && !desdeTransferencia,
+    idAbierto: reingreso?.id,
     productos,
     mensajeNoExiste: desdeTransferencia
       ? DESDE_TRANSFERENCIA

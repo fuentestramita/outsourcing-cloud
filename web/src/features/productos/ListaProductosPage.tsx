@@ -10,7 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { App, Button, Table, type TableColumnsType, type TableProps } from 'antd';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useAtajos } from '../../shared/hooks/use-atajos';
 import { opcionesAno } from '../../shared/lib/periodo';
 import { OPCIONES_PRODUCTO } from '../../shared/lib/productos';
@@ -27,7 +27,7 @@ import {
 import { EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
 import { useStatus } from '../../shared/ui/status/use-status';
 import { useSesionActiva } from '../auth/sesion-context';
-import { tienePermiso } from '../auth/types';
+import { tienePermiso, type Permiso } from '../auth/types';
 import { rutaCertificadosMasivos } from '../certificados/api';
 import { useRegistroDigitacion } from '../digitacion/use-registro-digitacion';
 import {
@@ -50,6 +50,7 @@ import {
   type ConsultaProductos,
 } from './consulta-url';
 import styles from './productos.module.css';
+import { rutaFormularioProducto } from './ruta-formulario';
 import {
   DESPACHO_CORREO,
   filtrosSchema,
@@ -77,7 +78,10 @@ const opcionesCorrelativoCarga = [
 ];
 
 /** Columns sent by the API (titles exactly as the ASP, per product). */
-function columnasDe(columnas: PaginaProductos['columnas']): TableColumnsType<FilaProducto> {
+function columnasDe(
+  columnas: PaginaProductos['columnas'],
+  puede: (permiso: Permiso) => boolean,
+): TableColumnsType<FilaProducto> {
   return columnas.map((c, i) => ({
     key: String(i),
     title: c.titulo,
@@ -85,6 +89,10 @@ function columnasDe(columnas: PaginaProductos['columnas']): TableColumnsType<Fil
     ...(c.titulo === 'PPU' ? { className: styles.identificador } : {}),
     ...(c.tipo === 'pdf' ? columnaPdf(c.titulo) : {}),
     render: (_: unknown, fila: FilaProducto) => {
+      if (c.abreFormulario) {
+        const ruta = fila.celdas[i] ? rutaFormularioProducto(fila, puede) : null;
+        return ruta ? <Link to={ruta}>{fila.celdas[i]}</Link> : fila.celdas[i];
+      }
       if (c.tipo !== 'pdf') return fila.celdas[i];
       // A red icon when the file exists; empty when it does not.
       return <CeldaPdf enlace={fila.enlaces[String(i)]} />;
@@ -350,7 +358,7 @@ export default function ListaProductosPage() {
           rowKey="id"
           size="small"
           bordered
-          columns={columnasDe(datos?.columnas ?? [])}
+          columns={columnasDe(datos?.columnas ?? [], (permiso) => tienePermiso(sesion, permiso))}
           dataSource={datos?.items ?? []}
           loading={productos.isFetching}
           onChange={cambiarTabla}

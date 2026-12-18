@@ -20,7 +20,7 @@ ASP: `frmReingresoMeraTenencia.asp` (y `ajaxExistePPU.asp` para el aviso de PPU 
 | "Eliminar": `spDeleteTransferencia` | Pide confirmación y llama a `DELETE /:ppu` | El SP filtra por cliente | — |
 | Botones "?" de las listas (agregar un ítem: `openWinFormNewItemCombo`) | No se migran | — | La mantención de esas listas queda para otro módulo |
 | "Imprimir Solicitud" (`printSolicitudMeraTenencia.asp`) | `BotonesImpresos` (con el registro guardado) | Ver [impresos.md](impresos.md) | — |
-| Subir PDF | No se migra todavía | — | Queda para la fase de cargas |
+| Subir PDF | No se migra | — | Ya no se suben PDF desde los formularios (decisión del usuario, 2026-12-18) |
 | "..." abrir PDF; `FileExists` de `D<ppu>.pdf` y luego `<ppu>.pdf` | `GET /:ppu/archivos` y `CampoPdf` "Pdf" | El nombre solo si el archivo existe, con los mismos dos nombres en orden | Abrir en otra pestaña con sesión y URL firmada (2026-12-17, [archivos.md](archivos.md)); solo con el registro guardado (no con los datos traídos de otro producto). Subir el PDF sigue pendiente (cargas) |
 | "Ir a Mera Tenencia", "Volver", "Salir" | "Ir a Mera Tenencia" (con el permiso `meraTenencia.ver`, abre `/mera-tenencia?ppu=`) y "Salir" | — | "Volver" no se migra |
 | `validaProximoTab` (saltos de foco según el Tipo Documento) y modo "copiar" (sin botón) | No se migran | — | — |

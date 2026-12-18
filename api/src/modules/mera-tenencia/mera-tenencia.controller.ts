@@ -6,6 +6,7 @@ import {
   contratoSchemas,
   crearContratoSchemas,
   crearSchemas,
+  idSchemas,
   modificarSchemas,
   ppuSchemas,
   rutSchemas,
@@ -28,6 +29,11 @@ export function createMeraTenenciaController(service: MeraTenenciaService) {
     res.json(await service.buscar(getCliente(req).id, params.ppu));
   };
 
+  const abrir: RequestHandler = async (req, res) => {
+    const { params } = getValidated(res, idSchemas);
+    res.json(await service.abrir(getCliente(req).id, params.id));
+  };
+
   const crear: RequestHandler = async (req, res) => {
     const { body } = getValidated(res, crearSchemas);
     const meraTenencia = await service.crear(getCliente(req).id, body);
@@ -37,15 +43,15 @@ export function createMeraTenenciaController(service: MeraTenenciaService) {
 
   const modificar: RequestHandler = async (req, res) => {
     const { params, body } = getValidated(res, modificarSchemas);
-    const meraTenencia = await service.modificar(getCliente(req).id, params.ppu, body);
+    const meraTenencia = await service.modificar(getCliente(req).id, params.id, body);
     req.log.info({ recurso: RECURSO, id: meraTenencia.id }, 'modificado');
     res.json(meraTenencia);
   };
 
   const eliminar: RequestHandler = async (req, res) => {
-    const { params } = getValidated(res, ppuSchemas);
-    const id = await service.eliminar(getCliente(req).id, params.ppu);
-    req.log.info({ recurso: RECURSO, id }, 'eliminado');
+    const { params } = getValidated(res, idSchemas);
+    await service.eliminar(getCliente(req).id, params.id);
+    req.log.info({ recurso: RECURSO, id: params.id }, 'eliminado');
     res.status(204).end();
   };
 
@@ -62,8 +68,8 @@ export function createMeraTenenciaController(service: MeraTenenciaService) {
   };
 
   const copiarAReingreso: RequestHandler = async (req, res) => {
-    const { params } = getValidated(res, ppuSchemas);
-    const resultado = await service.copiarAReingreso(getCliente(req).id, params.ppu);
+    const { params } = getValidated(res, idSchemas);
+    const resultado = await service.copiarAReingreso(getCliente(req).id, params.id);
     req.log.info({ recurso: 'reingresoMeraTenencia' }, 'copiado desde Mera Tenencia');
     res.status(201).json(resultado);
   };
@@ -74,8 +80,8 @@ export function createMeraTenenciaController(service: MeraTenenciaService) {
   };
 
   const archivos: RequestHandler = async (req, res) => {
-    const { params } = getValidated(res, ppuSchemas);
-    res.json(await service.archivos(contextoCliente(req, 'meraTenencia.ver'), params.ppu));
+    const { params } = getValidated(res, idSchemas);
+    res.json(await service.archivos(contextoCliente(req, 'meraTenencia.ver'), params.id));
   };
 
   const archivosContrato: RequestHandler = async (req, res) => {
@@ -91,6 +97,7 @@ export function createMeraTenenciaController(service: MeraTenenciaService) {
     catalogos,
     nueva,
     buscar,
+    abrir,
     crear,
     modificar,
     eliminar,

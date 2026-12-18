@@ -248,15 +248,15 @@ export function createMeraTenenciaService(
   solicitante: SolicitanteContrato,
   archivos: ArchivosService,
 ) {
-  /** The saved Mera Tenencia of the client (not the data of the Primera Inscripción). */
+  /** The first saved Mera Tenencia of the plate (not the data of the Primera Inscripción). */
   const guardado = async (clienteId: number, ppu: string) => {
     const fila = await repository.datos(clienteId, ppu);
     return fila && !fila.DesdePrimera ? fila : null;
   };
 
-  const existente = async (clienteId: number, ppu: string) => {
-    const fila = await guardado(clienteId, ppu);
-    if (!fila) throw new NotFoundError('No existe una Mera Tenencia con esa patente');
+  const existente = async (clienteId: number, id: number) => {
+    const fila = await repository.datosPorId(clienteId, id);
+    if (!fila) throw new NotFoundError('No existe esa Mera Tenencia');
     return fila;
   };
 
@@ -343,7 +343,7 @@ export function createMeraTenenciaService(
     anterior: MeraTenenciaRow | null,
   ) => {
     const cliente = await reingresoMt.cliente(clienteId);
-    await repository.guardar({
+    const guardada = await repository.guardar({
       ...aGuardar(clienteId, d, cliente, anterior),
       id,
       ppu: d.ppu,
@@ -351,7 +351,7 @@ export function createMeraTenenciaService(
       // As the ASP: the PDF is always named after the plate.
       pdf: `${d.ppu}.pdf`,
     });
-    const leido = await guardado(clienteId, d.ppu);
+    const leido = await repository.datosPorId(clienteId, guardada);
     if (!leido) throw new Error('spInsertMeraTenencia did not leave the Mera Tenencia readable');
     return aMeraTenencia(leido, clienteId);
   };
@@ -373,26 +373,29 @@ export function createMeraTenenciaService(
       };
     },
 
+    /** One record by its ID, as the links of the Listado Maestro (modo buscaEspecifico). */
+    async abrir(clienteId: number, id: number): Promise<MeraTenencia> {
+      return aMeraTenencia(await existente(clienteId, id), clienteId);
+    },
+
     /** New one; 409 if the client already has that plate in that contract ("PPU ya Existe"). */
     async crear(clienteId: number, d: DatosMeraTenencia) {
       if (await yaEnElContrato(clienteId, d.ppu, d.nroOperacion)) throw ppuOcupada(d.ppu);
       return guardar(clienteId, -1, d, null);
     },
 
-    /** Modifies the Mera Tenencia of the plate that the search opens (the first one, as the ASP). */
-    async modificar(clienteId: number, ppu: string, d: DatosMeraTenencia) {
-      const anterior = await existente(clienteId, ppu);
-      return guardar(clienteId, anterior.MaestroID, d, anterior);
+    async modificar(clienteId: number, id: number, d: DatosMeraTenencia) {
+      return guardar(clienteId, id, d, await existente(clienteId, id));
     },
 
     /**
      * The PDFs, as frmMeraTenencia.asp looks them up: "M<ppu>.pdf" (else "<ppu>.pdf") and the
      * contract, "M<Nro.Operación>.pdf".
      */
-    async archivos(contexto: ContextoCliente, ppu: string) {
-      const { PPU, NroOperacion } = await existente(contexto.clienteId, ppu);
+    async archivos(contexto: ContextoCliente, id: number) {
+      const { PPU, NroOperacion } = await existente(contexto.clienteId, id);
       return enlacesCliente(archivos, contexto, {
-        pdf: pdfDePlaca('M', PPU ?? ppu),
+        pdf: pdfDePlaca('M', PPU ?? ''),
         pdfContrato: pdfUnico(NroOperacion, 'M'),
       });
     },
@@ -411,10 +414,9 @@ export function createMeraTenenciaService(
       };
     },
 
-    async eliminar(clienteId: number, ppu: string): Promise<number> {
-      const { MaestroID } = await existente(clienteId, ppu);
-      await comun.eliminar(clienteId, MaestroID);
-      return MaestroID;
+    async eliminar(clienteId: number, id: number): Promise<void> {
+      await existente(clienteId, id);
+      await comun.eliminar(clienteId, id);
     },
 
     /**
@@ -522,9 +524,9 @@ export function createMeraTenenciaService(
      * "Copiar a Reingreso MT": a Reingreso Mera Tenencia with the data of the saved Mera Tenencia
      * (spInsertReingresoMeraTenencia with -1, which updates the one of that plate if it exists).
      */
-    async copiarAReingreso(clienteId: number, ppu: string): Promise<{ ppu: string }> {
+    async copiarAReingreso(clienteId: number, id: number): Promise<{ ppu: string }> {
       const [fila, cliente] = await Promise.all([
-        existente(clienteId, ppu),
+        existente(clienteId, id),
         reingresoMt.cliente(clienteId),
       ]);
       const m = aMeraTenencia(fila, clienteId);

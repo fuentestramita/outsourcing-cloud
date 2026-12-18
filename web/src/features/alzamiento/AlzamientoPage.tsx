@@ -228,6 +228,7 @@ function Formulario({
   useAvisosBusqueda({
     ppuBuscada,
     encontrado: alzamiento !== null && !desdeTransferencia,
+    idAbierto: alzamiento?.id,
     productos,
     mensajeNoExiste: desdeTransferencia
       ? DESDE_TRANSFERENCIA

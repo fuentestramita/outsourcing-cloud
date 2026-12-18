@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, sesionDePrueba } from '../../test/fake-api';
 import { renderApp } from '../../test/render-app';
 import { filtrosApi, filtrosDe, leerConsulta } from './consulta-url';
+import { rutaFormularioProducto } from './ruta-formulario';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -19,17 +20,23 @@ const pagina = (vista = 'M') => ({
   vista,
   columnas: [
     { titulo: 'Origen' },
-    { titulo: 'PPU' },
+    { titulo: 'PPU', abreFormulario: true },
     { titulo: 'Valor Anotación', tipo: 'monto' },
     { titulo: 'PDF', tipo: 'pdf' },
   ],
   items: [
     {
       id: 9,
+      registro: { producto: 'M', ppu: 'BCDF12' },
       celdas: ['BANCO', 'BCDF12-3', '7.000', 'BCDF12.pdf'],
       enlaces: { 3: { nombre: 'BCDF12.pdf', ref: 'ref-9' } },
     },
-    { id: 8, celdas: ['', 'GHJK34-5', '0', 'GHJK34.pdf'], enlaces: {} },
+    {
+      id: 8,
+      registro: { producto: 'P', ppu: 'GHJK34' },
+      celdas: ['', 'GHJK34-5', '0', 'GHJK34.pdf'],
+      enlaces: {},
+    },
   ],
   total: 2,
   page: 1,
@@ -68,6 +75,18 @@ describe('ListaProductosPage', () => {
     expect(screen.getAllByRole('toolbar')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: /PRETT/ })).not.toBeInTheDocument();
     expect(calls.some((c) => c.key === 'POST /api/digitacion')).toBe(true);
+  });
+
+  it('links the plate to the form of its product only with its permission', async () => {
+    api({ ...sesion, permisos: [...sesion.permisos, 'meraTenencia.ver'] });
+    renderApp('/productos?producto=M');
+
+    expect(await screen.findByRole('link', { name: 'BCDF12-3' })).toHaveAttribute(
+      'href',
+      '/mera-tenencia?id=9',
+    );
+    expect(screen.getByText('GHJK34-5')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'GHJK34-5' })).not.toBeInTheDocument();
   });
 
   it('sends the filters to the API and keeps them in the URL', async () => {
@@ -164,6 +183,21 @@ describe('ListaProductosPage', () => {
     await screen.findByText('BCDF12-3');
     expect(screen.queryByRole('button', { name: /Asignar/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Eliminar marcados/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('rutaFormularioProducto', () => {
+  const ruta = (producto: string, ppu = 'BCDF12') =>
+    rutaFormularioProducto({ id: 9, registro: { producto, ppu } }, () => true);
+
+  it('opens each record as its form searches it', () => {
+    expect(ruta('P')).toBe('/primera-inscripcion?id=9');
+    expect(ruta('T')).toBe('/transferencia?ppu=BCDF12&registro=9');
+    expect(ruta('D')).toBe('/reingreso-mera-tenencia?ppu=BCDF12&registro=9');
+    // As the ASP, by ID even without a plate.
+    expect(ruta('M', '')).toBe('/mera-tenencia?id=9');
+    expect(ruta('A', '')).toBeNull();
+    expect(ruta('C')).toBeNull();
   });
 });
 

@@ -12,10 +12,18 @@ export const MANTENER = 'mantener';
 /** Answer of GET /api/productos: the columns of the product and each row already formatted. */
 export const paginaProductosSchema = z.object({
   vista: z.enum(CODIGOS_PRODUCTO),
-  columnas: z.array(z.object({ titulo: z.string(), tipo: z.enum(['monto', 'pdf']).optional() })),
+  columnas: z.array(
+    z.object({
+      titulo: z.string(),
+      tipo: z.enum(['monto', 'pdf']).optional(),
+      abreFormulario: z.boolean().optional(),
+    }),
+  ),
   items: z.array(
     z.object({
       id: z.number(),
+      /** What the columns with `abreFormulario` need to open the product form. */
+      registro: z.object({ producto: z.string(), ppu: z.string() }),
       celdas: z.array(z.string()),
       /** By column position: the PDF cells whose file exists. */
       enlaces: z.record(z.string(), enlaceArchivoSchema),

@@ -6,6 +6,7 @@ import {
   EXCEL_DESPACHO,
   PANTALLA,
   PANTALLA_DESPACHO,
+  texto,
   type ColumnaPantalla,
   type Contexto,
   type FilaExcel,
@@ -15,6 +16,7 @@ import type {
   Asignacion,
   Etiqueta,
   FilaDespacho,
+  FilaProducto,
   FiltroSp,
   ProductosRepository,
 } from './productos.repository.js';
@@ -38,13 +40,15 @@ export const vistaDe = (q: FiltrosProducto): Vista => q.producto ?? 'T';
  */
 export interface FilaPagina {
   id: number;
+  /** What the columns with `abreFormulario` need to open the product form. */
+  registro: { producto: string; ppu: string };
   celdas: string[];
   enlaces: Record<number, EnlaceArchivo>;
 }
 
 export interface PaginaProductos {
   vista: Vista;
-  columnas: { titulo: string; tipo?: 'monto' | 'pdf' }[];
+  columnas: { titulo: string; tipo?: 'monto' | 'pdf'; abreFormulario?: true }[];
   items: FilaPagina[];
   total: number;
   page: number;
@@ -115,7 +119,16 @@ function celdas<T>(columnas: readonly ColumnaPantalla<T>[], fila: T, ctx: Contex
 }
 
 const encabezados = <T>(columnas: readonly ColumnaPantalla<T>[]) =>
-  columnas.map(({ titulo, tipo }) => (tipo ? { titulo, tipo } : { titulo }));
+  columnas.map(({ titulo, tipo, abreFormulario }) => ({
+    titulo,
+    ...(tipo ? { tipo } : {}),
+    ...(abreFormulario ? { abreFormulario } : {}),
+  }));
+
+const registro = (f: Pick<FilaProducto | FilaDespacho, 'TipoSolicitudID' | 'PPU'>) => ({
+  producto: texto(f.TipoSolicitudID),
+  ppu: texto(f.PPU).toUpperCase(),
+});
 
 /** Listado Maestro of the active client (lstProductos.asp and its exports). */
 export function createProductosService(repository: ProductosRepository, archivos: ArchivosService) {
@@ -123,7 +136,7 @@ export function createProductosService(repository: ProductosRepository, archivos
   async function conEnlaces<T>(
     contextoArchivos: ContextoCliente,
     columnas: readonly ColumnaPantalla<T>[],
-    filas: { id: number; celdas: string[] }[],
+    filas: Omit<FilaPagina, 'enlaces'>[],
   ): Promise<FilaPagina[]> {
     const indices = columnas.flatMap((c, i) => (c.tipo === 'pdf' ? [i] : []));
     const pedidos = filas.flatMap((fila, f) =>
@@ -185,7 +198,11 @@ export function createProductosService(repository: ProductosRepository, archivos
           items: await conEnlaces(
             contextoArchivos,
             PANTALLA_DESPACHO,
-            rows.map((r) => ({ id: r.MaestroID, celdas: celdas(PANTALLA_DESPACHO, r, ctx) })),
+            rows.map((r) => ({
+              id: r.MaestroID,
+              registro: registro(r),
+              celdas: celdas(PANTALLA_DESPACHO, r, ctx),
+            })),
           ),
           total,
         };
@@ -201,7 +218,11 @@ export function createProductosService(repository: ProductosRepository, archivos
         items: await conEnlaces(
           contextoArchivos,
           columnas,
-          rows.map((r) => ({ id: Number(r.MaestroID), celdas: celdas(columnas, r, ctx) })),
+          rows.map((r) => ({
+            id: Number(r.MaestroID),
+            registro: registro(r),
+            celdas: celdas(columnas, r, ctx),
+          })),
         ),
         total,
       };

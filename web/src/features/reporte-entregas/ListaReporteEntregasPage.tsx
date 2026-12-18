@@ -1,6 +1,6 @@
-import { SearchOutlined } from '@ant-design/icons';
+import { FileWordOutlined, PrinterOutlined, SearchOutlined } from '@ant-design/icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Table, type TableColumnsType, type TableProps } from 'antd';
+import { App, Button, Table, type TableColumnsType, type TableProps } from 'antd';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
 import { useAtajos } from '../../shared/hooks/use-atajos';
@@ -9,7 +9,7 @@ import { CampoFecha, CampoSelect, CampoTexto, GrupoCampos } from '../../shared/u
 import { EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
 import { useSesionActiva } from '../auth/sesion-context';
 import { useRegistroDigitacion } from '../digitacion/use-registro-digitacion';
-import { useReporteEntregas } from './api';
+import { useDescargarWord, useReporteEntregas } from './api';
 import {
   aplicarFiltros,
   consultaInicial,
@@ -28,6 +28,7 @@ import {
   type ConsultaEntregas,
   type Entrega,
   type Filtros,
+  type ParametrosHoja,
   type ProductoEntrega,
 } from './schemas';
 
@@ -65,6 +66,8 @@ export default function ListaReporteEntregasPage() {
   const consulta = leerConsulta(params);
   const entregas = useReporteEntregas(consulta);
   const buscado = puedeBuscar(consulta);
+  const word = useDescargarWord();
+  const { message } = App.useApp();
 
   // Filters and page live in the URL, so Back returns to the same list.
   const { control, handleSubmit, reset } = useForm<Filtros>({
@@ -97,10 +100,49 @@ export default function ListaReporteEntregasPage() {
     });
   };
 
+  // The sheet is of one delivery, so it needs its number and one year (the filters applied).
+  const conEntrega = (accion: (parametros: ParametrosHoja) => void) => () => {
+    const { producto, ano, nroEntrega } = consulta;
+    if (nroEntrega === undefined || ano === TODOS) {
+      void message.warning(
+        'Busque por Nro.Entrega y un Año Proceso (no "Todos") para esta opción.',
+      );
+      return;
+    }
+    accion({ producto, ano, nroEntrega });
+  };
+
+  const generarWord = conEntrega((parametros) => {
+    word.mutate(parametros, { onError: (error) => void message.error(error.message) });
+  });
+
+  const imprimir = conEntrega(({ producto, ano, nroEntrega }) => {
+    window.open(
+      `/reporte-entregas/imprimir/${producto}/${String(ano)}/${String(nroEntrega)}`,
+      '_blank',
+      'noopener',
+    );
+  });
+
+  // As the ASP, only with results.
+  const hayResultados = buscado && (entregas.data?.total ?? 0) > 0;
+
   const acciones = (
-    <Button type="primary" icon={<SearchOutlined />} onClick={() => void buscar()}>
-      Buscar (F3)
-    </Button>
+    <>
+      {hayResultados && (
+        <>
+          <Button icon={<FileWordOutlined />} loading={word.isPending} onClick={generarWord}>
+            Generar Word
+          </Button>
+          <Button icon={<PrinterOutlined />} onClick={imprimir}>
+            Imprimir
+          </Button>
+        </>
+      )}
+      <Button type="primary" icon={<SearchOutlined />} onClick={() => void buscar()}>
+        Buscar (F3)
+      </Button>
+    </>
   );
 
   const vacio = buscado ? 'No se encontraron resultados.' : `${SIN_FILTRO} y presione Buscar.`;

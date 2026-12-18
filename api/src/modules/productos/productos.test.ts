@@ -209,6 +209,12 @@ describe('productos API', () => {
       [9, 'BANCO', 'Transferencia A BANCO'],
       [8, '', 'Transferencia A CLIENTE'],
     ]);
+    // PPU and operation number open the form of the product of each row, as the ASP links.
+    expect(pagina.columnas.filter((c) => c.abreFormulario).map((c) => c.titulo)).toEqual([
+      'Nro.Operación',
+      'PPU',
+    ]);
+    expect(pagina.items[0]?.registro).toMatchObject({ producto: 'T', ppu: 'BCDF12' });
     // The PDF columns of the row with a plate, in one call; only the existing file has a link.
     const titulos = pagina.columnas.map((c) => c.titulo);
     const tr = titulos.indexOf('Pdf Tr.');

@@ -1,5 +1,6 @@
 import { App } from 'antd';
 import { useEffect } from 'react';
+import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { useStatus } from '../../shared/ui/status/use-status';
 
@@ -9,6 +10,8 @@ import { useStatus } from '../../shared/ui/status/use-status';
 
 export const NO_EXISTE = 'No existe los Datos Solicitados';
 export const AVISO_PRODUCTOS = 'Esta PPU Tiene los siguientes productos Ingresados';
+
+export const OTRO_REGISTRO = 'Esta PPU tiene más de un registro del mismo producto';
 
 export const ppuSchema = z
   .string()
@@ -31,24 +34,39 @@ export const rutaFormulario = (base: string, ppu: string | null) =>
 
 /**
  * Messages after searching a plate, once per opened plate (the ASP showed them with alert()):
- * "No existe…" (or `mensajeNoExiste`) and the products the plate has in any client.
+ * "No existe…" (or `mensajeNoExiste`) and the products the plate has in any client. If the form was
+ * opened from a list on one record (`registro` in the URL) but the plate has several and another one
+ * was opened, it warns so nobody edits the wrong one.
  */
 export function useAvisosBusqueda(opciones: {
   ppuBuscada: string | null;
   encontrado: boolean;
+  /** Record opened (MaestroID); null when it is new. */
+  idAbierto?: number | null;
   productos: string[];
   mensajeNoExiste: string;
   claseNotificacion: string | undefined;
 }) {
   const { message, notification } = App.useApp();
   const { setStatus } = useStatus();
-  const { ppuBuscada, encontrado, productos, mensajeNoExiste, claseNotificacion } = opciones;
+  const [params] = useSearchParams();
+  const { ppuBuscada, encontrado, idAbierto, productos, mensajeNoExiste, claseNotificacion } =
+    opciones;
 
   useEffect(() => {
     if (ppuBuscada === null) return;
     if (!encontrado) {
       setStatus(mensajeNoExiste);
       void message.info(mensajeNoExiste);
+    }
+    const pedido = Number(params.get('registro'));
+    if (pedido > 0 && encontrado && idAbierto != null && idAbierto !== pedido) {
+      setStatus(OTRO_REGISTRO, 'error');
+      notification.warning({
+        title: OTRO_REGISTRO,
+        description: `Se abrió el registro ${String(idAbierto)}, no el ${String(pedido)} elegido en el listado. Revise los datos antes de modificar.`,
+        duration: 0,
+      });
     }
     if (productos.length > 0) {
       notification.info({

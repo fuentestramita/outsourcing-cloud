@@ -281,6 +281,7 @@ function Formulario({
   useAvisosBusqueda({
     ppuBuscada,
     encontrado: encontrada && !desdePrimeraInscripcion,
+    idAbierto: base.id,
     productos,
     mensajeNoExiste: desdePrimeraInscripcion
       ? DESDE_PRIMERA

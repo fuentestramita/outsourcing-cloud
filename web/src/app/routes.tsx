@@ -55,6 +55,9 @@ const HorariosPage = lazy(() => import('../features/horarios/HorariosPage'));
 const ReporteValijaPage = lazy(() => import('../features/reporte-valija/ReporteValijaPage'));
 const ImprimirValijaPage = lazy(() => import('../features/reporte-valija/ImprimirValijaPage'));
 const EntregaPage = lazy(() => import('../features/entregas/EntregaPage'));
+const ImprimirReporteEntregaPage = lazy(
+  () => import('../features/reporte-entregas/ImprimirReporteEntregaPage'),
+);
 const ImprimirEntregaPage = lazy(() => import('../features/entregas/ImprimirEntregaPage'));
 const ImprimirFormularioPage = lazy(() => import('../features/impresos/ImprimirFormularioPage'));
 const CertificadosMasivosPage = lazy(
@@ -161,6 +164,18 @@ export const routes: RouteObject[] = [
       <RequireAuth>
         <Suspense fallback={<Spin aria-label="Cargando" fullscreen />}>
           <ImprimirCertificadoPage />
+        </Suspense>
+      </RequireAuth>
+    ),
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    // "Imprimir" of Reporte de Entregas: the sheet of a past delivery, outside the common layout.
+    path: '/reporte-entregas/imprimir/:producto/:ano/:nroEntrega',
+    element: (
+      <RequireAuth>
+        <Suspense fallback={<Spin aria-label="Cargando" fullscreen />}>
+          <ImprimirReporteEntregaPage />
         </Suspense>
       </RequireAuth>
     ),

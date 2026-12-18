@@ -31,7 +31,7 @@ ASP: `frmPrimeraInscripcion.asp` (y `ajaxExistePPU.asp`) · API: `GET /api/prime
 | Fila oculta "Codigo Cliente" | No se muestra | Se conserva al guardar | — |
 | Cert.L., Cert.Copec, Aut.TAG | `BotonesCertificados` (con el registro guardado) | Ver [certificados.md](certificados.md) | — |
 | Impr.Solicitud | `BotonesImpresos` (con el registro guardado) | Ver [impresos.md](impresos.md) | — |
-| Registro Civil, SII, Monito, F88 web, subir PDF, "?" de las listas, "Volver" | No se migran | — | Impresiones y sitios externos en su fase; listas en otro módulo |
+| Registro Civil, SII, Monito, F88 web, subir PDF, "?" de las listas, "Volver" | No se migran | — | Sitios externos en su fase; listas en otro módulo; subir PDF quedó descartado (decisión del usuario, 2026-12-18) |
 | `buscaPar` (`spBuscarParFacturaRut`) | No se migra | — | El SP no existe en la BD |
 
 ## 2. Decisiones y excepciones

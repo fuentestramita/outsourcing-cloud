@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { testEnv } from '../../test/app-env.js';
 import { createFakeDb } from '../../test/fake-db.js';
-import type { PaginaEntregas } from './reporte-entregas.service.js';
+import type { HojaEntrega } from './reporte-entregas.hoja.js';
+import { nombreWord, type PaginaEntregas } from './reporte-entregas.service.js';
 
 const users: Record<string, { UserID: number; Perfil: number }> = {
   '11.111.111-1': { UserID: 5, Perfil: 0 },
@@ -33,6 +34,30 @@ const sinCorrelativo = {
   CorrelativoEntrega: 0,
 };
 
+const sinMontos = {
+  PPU: 'BCDF12',
+  NroPlacas: 2,
+  NroOperacion: '7788',
+  NroFactura: 68947,
+  NroSolicitud: null,
+  Fecha: '05/03/2025',
+  Observacion: 'Sin observaciones',
+  ObservacionEntrega: 'Faltan placas',
+  MaestroID: 900,
+};
+
+const filaHoja = {
+  ...sinMontos,
+  ValorInscripcion: 1000,
+  ValorNotaria: 2500,
+  ValorTramita: 0.3,
+  ValorTag: null,
+  ValordespachoCorreo: 100,
+  ValorTransferencia: 3000,
+  ValorAlzamientoTransferencia: 500,
+  ValorCAV: 1000,
+};
+
 function setup() {
   const fake = createFakeDb({
     spLogin: ({ Usuario }) => {
@@ -43,6 +68,12 @@ function setup() {
     spValidaHorario: () => [{ '': true }],
     spListaClientes: () => [{ ClienteID: 2, Cliente: 'Zeta', URLBotonEntrada: null, Activo: true }],
     spListaEntregas_v2: () => [fila, sinCorrelativo],
+    spGetListadoEntregaWord: ({ NroEntrega }) => (NroEntrega === 315 ? [filaHoja] : []),
+    spGetListadoEntregaTRWord: () =>
+      Array.from({ length: 11 }, (_, i) => ({ ...filaHoja, MaestroID: i + 1 })),
+    spGetListadoEntregaRIWord: () => [
+      { ...sinMontos, SolicitudBanco: true, ObservacionEntrega: null },
+    ],
   });
   const app = createApp({
     env: testEnv,
@@ -182,5 +213,100 @@ describe('reporte de entregas API', () => {
       expect(res.status, JSON.stringify(query)).toBe(400);
     }
     expect(llamadas(ctx)).toHaveLength(0);
+  });
+
+  describe('sheet of a delivery', () => {
+    const pedir = async (ruta: string, usuario?: string) =>
+      request(ctx.app)
+        .get(`/api/reporte-entregas/${ruta}`)
+        .set('Cookie', await sesion(ctx, usuario));
+
+    it('fills the Primera Inscripción page with blank rows and totals, as the ASP', async () => {
+      const res = await pedir('P/2025/315', '44.444.444-4');
+
+      expect(res.status).toBe(200);
+      const hoja = res.body as HojaEntrega;
+      expect(hoja).toMatchObject({
+        titulo: 'Primera Inscripción',
+        numero: '315-2025',
+        cliente: 'ZETA',
+        observaciones: 'Faltan placas',
+      });
+      expect(hoja.fecha).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+      expect(hoja.paginas).toHaveLength(1);
+      const [pagina] = hoja.paginas;
+      expect(pagina?.filas).toHaveLength(20);
+      // Without check digit and with the amounts as stored.
+      expect(pagina?.filas[0]).toEqual(
+        '1|BCDF12|2|7788|68947||05/03/2025|1000|2500|0,3|0|100|Sin observaciones'.split('|'),
+      );
+      expect(pagina?.filas[1]).toEqual(['2', ...Array<string>(12).fill('')]);
+      expect(pagina?.totales).toEqual([
+        { etiqueta: 'Total Página', celdas: ['1.000', '2.500', '0,30', '0,00', '100,00', ''] },
+        { etiqueta: 'Total Final', celdas: ['1.000', '2.500', '0,30', '0,00', '100,00', ''] },
+      ]);
+      const llamada = ctx.fake.calls.find((c) => c.proc === 'spGetListadoEntregaWord');
+      expect(llamada?.inputs).toEqual({ ClienteId: 2, NroEntrega: 315, Ano: 2025 });
+    });
+
+    it('prints Transferencia in pages of 10 rows with the sum of the amounts', async () => {
+      const hoja = (await pedir('T/2025/4')).body as HojaEntrega;
+
+      expect(hoja.paginas.map((p) => p.filas.length)).toEqual([10, 10]);
+      expect(hoja.paginas[0]?.filas[0]?.[1]).toBe('BCDF12-9');
+      expect(hoja.paginas[0]?.totales.map((t) => t.etiqueta)).toEqual(['Total Página']);
+      expect(hoja.paginas[1]?.filas[0]?.[0]).toBe('11');
+      expect(hoja.paginas[1]?.totales).toEqual([
+        {
+          etiqueta: 'Total Página',
+          celdas: ['2.500', '3.000', '500', '100', '1.000', '0,30', '7.000'],
+        },
+        {
+          etiqueta: 'Total Final',
+          celdas: ['27.500', '33.000', '5.500', '1.100', '11.000', '3,30', '77.000'],
+        },
+      ]);
+    });
+
+    it('shows Reingreso without amounts nor totals', async () => {
+      const hoja = (await pedir('R/2025/4')).body as HojaEntrega;
+
+      expect(hoja.paginas[0]?.filas).toHaveLength(35);
+      expect(hoja.paginas[0]?.filas[0]).toEqual(
+        '1|BCDF12|7788|SI||05/03/2025|Reingreso'.split('|'),
+      );
+      expect(hoja.paginas[0]?.totales).toEqual([]);
+    });
+
+    it('downloads the sheet as a .docx file', async () => {
+      const res = await request(ctx.app)
+        .get('/api/reporte-entregas/T/2025/4/word')
+        .set('Cookie', await sesion(ctx))
+        .responseType('blob');
+
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('wordprocessingml.document');
+      expect(res.headers['content-disposition']).toBe(
+        'attachment; filename="entrega_4_Zeta_2025.docx"',
+      );
+      expect((res.body as Buffer).subarray(0, 2).toString()).toBe('PK');
+    });
+
+    it('names the file with letters any system accepts', () => {
+      expect(nombreWord('Bañados & "Cía" Ltda.', { producto: 'P', ano: 2025, nroEntrega: 7 })).toBe(
+        'entrega_7_Banados_Cia_Ltda._2025.docx',
+      );
+    });
+
+    it('answers 404 without rows and 400 with invalid parameters', async () => {
+      expect((await pedir('P/2025/316')).status).toBe(404);
+      expect((await pedir('P/2025/316/word')).status).toBe(404);
+      for (const ruta of ['M/2025/1', 'P/todos/1', 'P/2025/0', 'P/1990/1', 'P/2025/x/word']) {
+        expect((await pedir(ruta)).status, ruta).toBe(400);
+      }
+      expect((await request(ctx.app).get('/api/reporte-entregas/P/2025/315/word')).status).toBe(
+        401,
+      );
+    });
   });
 });

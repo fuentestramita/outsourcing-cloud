@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, sesionDePrueba } from '../../test/fake-api';
@@ -84,6 +84,86 @@ describe('ListaReporteEntregasPage', () => {
 
     expect(await screen.findByText('BCDF12-9')).toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'Fecha Entrega' })).not.toBeInTheDocument();
+  });
+});
+
+const hoja = {
+  titulo: 'Transferencia',
+  numero: '4-2025',
+  cliente: 'BANCO ZETA',
+  fecha: '18/12/2026',
+  observaciones: 'Faltan placas',
+  horizontal: true,
+  columnas: [
+    { titulo: '#', ancho: 4 },
+    { titulo: 'PATENTE', ancho: 8 },
+    { titulo: 'VALOR NOTARIA', ancho: 8 },
+    { titulo: 'OBSERVACIONES', ancho: 8 },
+  ],
+  paginas: [
+    {
+      filas: [
+        ['1', 'BCDF12-9', '2500', 'Transferencia'],
+        ['2', '', '', ''],
+      ],
+      totales: [{ etiqueta: 'Total Final', celdas: ['2.500', '7.000'] }],
+    },
+  ],
+};
+
+describe('Generar Word e Imprimir', () => {
+  const buscar = async (ruta: string) => {
+    const { calls } = api();
+    const abrir = vi.spyOn(window, 'open').mockReturnValue(null);
+    renderApp(ruta);
+    await screen.findByText('BCDF12-9');
+    return { calls, abrir };
+  };
+
+  it('opens the sheet and asks for the Word of the delivery searched', async () => {
+    const { calls, abrir } = await buscar('/reporte-entregas?producto=T&ano=2025&nroEntrega=4');
+
+    await userEvent.click(screen.getByRole('button', { name: /Imprimir/ }));
+    expect(abrir).toHaveBeenCalledWith('/reporte-entregas/imprimir/T/2025/4', '_blank', 'noopener');
+    await userEvent.click(screen.getByRole('button', { name: /Generar Word/ }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.key === 'GET /api/reporte-entregas/T/2025/4/word')).toBe(true);
+    });
+    // The fake API has no such file: its message is shown.
+    expect(await screen.findByText('No encontrado')).toBeInTheDocument();
+  });
+
+  it('needs a delivery number and one year', async () => {
+    const { calls, abrir } = await buscar('/reporte-entregas?ano=todos&nroEntrega=4');
+
+    await userEvent.click(screen.getByRole('button', { name: /Imprimir/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Generar Word/ }));
+    expect((await screen.findAllByText(/Busque por Nro.Entrega/)).length).toBeGreaterThan(0);
+    expect(abrir).not.toHaveBeenCalled();
+    expect(calls.some((c) => c.key.endsWith('/word'))).toBe(false);
+  });
+
+  it('prints the sheet the API sends, outside the common layout', async () => {
+    fakeApi({
+      'GET /api/auth/me': () => ({ status: 200, body: sesion }),
+      'GET /api/reporte-entregas/T/2025/4': () => ({ status: 200, body: hoja }),
+    });
+    const imprimir = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    renderApp('/reporte-entregas/imprimir/T/2025/4');
+
+    expect(
+      await screen.findByRole('heading', { name: /Entrega Documentos\s*Transferencia/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.getByText('4-2025')).toBeInTheDocument();
+    expect(screen.getByText('Faltan placas')).toBeInTheDocument();
+    const pagina = screen.getByRole('region', { name: 'Página 1' });
+    expect(within(pagina).getAllByRole('row')).toHaveLength(1 + 2 + 1);
+    expect(within(pagina).getByRole('rowheader', { name: 'Total Final' })).toHaveAttribute(
+      'colspan',
+      '2',
+    );
+    expect(imprimir).toHaveBeenCalled();
   });
 });
 

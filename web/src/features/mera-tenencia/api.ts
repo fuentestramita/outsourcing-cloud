@@ -15,6 +15,7 @@ const BASE = '/mera-tenencia';
 
 const claves = {
   todas: ['meraTenencia'] as const,
+  registro: (id: number | null) => ['meraTenencia', 'registro', id] as const,
   ppu: (ppu: string) => ['meraTenencia', 'ppu', ppu] as const,
   contrato: (nro: string) => ['meraTenencia', 'contrato', nro] as const,
   nueva: ['meraTenencia', 'nueva'] as const,
@@ -22,6 +23,7 @@ const claves = {
 };
 
 const ruta = (ppu: string) => `${BASE}/${encodeURIComponent(ppu)}`;
+const rutaRegistro = (id: number) => `${BASE}/registro/${String(id)}`;
 const rutaContrato = (nro: string) => `${BASE}/contrato/${encodeURIComponent(nro)}`;
 
 export const meraTenenciaApi = {
@@ -36,6 +38,15 @@ export function useBusquedaMeraTenencia(ppu: string | null) {
     queryKey: claves.ppu(ppu ?? ''),
     queryFn: ({ signal }) => request(ruta(ppu ?? ''), busquedaSchema, { signal }),
     enabled: ppu !== null,
+  });
+}
+
+/** One Mera Tenencia of the active client by its ID. */
+export function useMeraTenencia(id: number | null) {
+  return useQuery({
+    queryKey: claves.registro(id),
+    queryFn: ({ signal }) => request(rutaRegistro(id ?? 0), meraTenenciaSchema, { signal }),
+    enabled: id !== null,
   });
 }
 
@@ -65,14 +76,14 @@ export function useCatalogosMeraTenencia() {
   });
 }
 
-/** Creates (ppuActual null) or modifies the Mera Tenencia of that plate. */
-export function useGuardarMeraTenencia(ppuActual: string | null) {
+/** Creates (id null) or modifies that Mera Tenencia. */
+export function useGuardarMeraTenencia(id: number | null) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (datos: DatosMeraTenencia) =>
-      ppuActual === null
+      id === null
         ? request(BASE, meraTenenciaSchema, { method: 'POST', body: datos })
-        : request(ruta(ppuActual), meraTenenciaSchema, { method: 'PUT', body: datos }),
+        : request(rutaRegistro(id), meraTenenciaSchema, { method: 'PUT', body: datos }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: claves.todas }),
   });
 }
@@ -80,7 +91,7 @@ export function useGuardarMeraTenencia(ppuActual: string | null) {
 export function useEliminarMeraTenencia() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (ppu: string) => requestVoid(ruta(ppu), { method: 'DELETE' }),
+    mutationFn: (id: number) => requestVoid(rutaRegistro(id), { method: 'DELETE' }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: claves.todas }),
   });
 }
@@ -102,17 +113,19 @@ export function useCrearContratoMeraTenencia(nroOperacion: string | null) {
 export function useCopiarAReingreso() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (ppu: string) =>
-      request(`${ruta(ppu)}/copiar-reingreso`, z.object({ ppu: z.string() }), { method: 'POST' }),
+    mutationFn: (id: number) =>
+      request(`${rutaRegistro(id)}/copiar-reingreso`, z.object({ ppu: z.string() }), {
+        method: 'POST',
+      }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['reingresoMeraTenencia'] }),
   });
 }
 
 /** The PDFs of the saved Mera Tenencia (pdf, pdfContrato), if they exist on the file server. */
-export function useArchivosMeraTenencia(ppu: string | null) {
+export function useArchivosMeraTenencia(id: number | null) {
   return useArchivos(
-    [...claves.todas, 'archivos', ppu],
-    ppu === null ? null : `${ruta(ppu)}/archivos`,
+    [...claves.todas, 'archivos', id],
+    id === null ? null : `${rutaRegistro(id)}/archivos`,
   );
 }
 

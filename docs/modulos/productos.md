@@ -22,8 +22,7 @@ Scripts: 023–028 · Permisos: `productos.ver/editar/eliminar` (perfiles 0, 1 y
 
 **Fuera de alcance:**
 - Certificados Masivos: botón "Certificados Masivos" junto a Etiquetas; ver [certificados.md](certificados.md).
-- "Cargar PDF" de la asignación en Mera Tenencia: queda para la fase de subida de archivos.
-- Enlaces de PPU y N° de operación a los formularios de cada producto: se muestran como texto hasta migrar esos formularios.
+- "Cargar PDF" de la asignación en Mera Tenencia: no se migra; ya no se suben PDF desde los formularios (decisión del usuario, 2026-12-18).
 - Ramas que el ASP no ofrece: "Transferencia a Banco" (opción comentada) y la rama `L` (Prett-Avalúo) de `spListadoProductoNew`.
 - Filtro "Fecha Recepción Padrón": está comentado en el ASP.
 
@@ -52,6 +51,8 @@ Scripts: 023–028 · Permisos: `productos.ver/editar/eliminar` (perfiles 0, 1 y
 - **Despacho Correo filtra como el original:** el SP une los registros de Maestro (filtrados por estado, alerta, año y el resto) con los documentos de `MaestroDocumentos`, que solo se filtran por cliente, RUT, PPU, N° de operación y fecha de recepción en banco. Por eso el estado, "Solo con Alerta" y el año casi no cambian el total. Se mantiene igual que el ASP.
 - **Excel de Despacho Correo en un solo bloque** (hasta 50.000 filas): cada llamada ejecuta completo el SP original, y leer en bloques de 2.000 lo repetiría unas 20 veces.
 - **Columnas PDF:** enlace al archivo (`{PPU}.pdf`, `P{PPU}.pdf`, …, en la carpeta del cliente) solo si existe, como el ASP. La API manda en cada fila `enlaces`, por posición de columna, y hace una sola consulta a `api-file` por página ([archivos.md](archivos.md)).
+- **PPU y "Nro.Operación" abren el formulario del producto** (2026-12-18), como el ASP; en Primera Inscripción también "Nro.Factura". Solo si el usuario tiene el permiso `ver` de ese formulario. Primera Inscripción y Mera Tenencia se abren por su ID (también sin PPU) y los demás por PPU; esos, sin PPU, no llevan enlace. Los despachos (`C`) tampoco: en el ASP el enlace llamaba a una función que no existe.
+- **Varios registros con la misma PPU:** la Mera Tenencia se abre por su ID, como el ASP (decisión del usuario, 2026-12-18). Los formularios que buscan por PPU abren el primero (en la copia local hay 18 Alzamientos que comparten PPU): el enlace lleva el ID elegido (`registro`) y, si se abrió otro, el formulario muestra un aviso que no se cierra solo.
 
 ## 3. Estado y deuda técnica
 
@@ -59,4 +60,4 @@ Scripts: 023–028 · Permisos: `productos.ver/editar/eliminar` (perfiles 0, 1 y
 - **Prueba de humo de solo lectura** (BD local, cliente 2, 2026-12-15), a través del servicio real: los 31 estados; listado de todos los productos con año actual y "Todos" en 0,15–0,85 s por página (72.557 registros con todos los productos y años; la página 50, 0,7 s); cada fila con tantas celdas como columnas; Excel completo de Primera Inscripción (10.522 filas) en 9,4 s; etiquetas (411 filas) en 0,04 s. Despacho Correo fallaba por el formato de fecha (ver decisiones); con 025 corregido y la conexión normal de la API: 3,6–7,8 s por página (lo que tarda el SP original, también en la página 100), un rango de recepción con días mayores que 12 sin error, y Excel completo (40.701 filas) en 8,1 s.
 - **Falta validar:** comparar con el ASP columnas y Excel por producto; el usuario prueba eliminar y asignar en la UI.
 - **Lento:** Despacho Correo tarda 4–8 s por página porque el SP original arma todas las filas (el ASP hacía lo mismo). Si molesta, hacer un `_v2` con su filtro y paginación en SQL.
-- **Pendiente o temporal:** probar la descarga con un archivo real; "Cargar PDF"; enlaces a formularios de producto.
+- **Pendiente o temporal:** probar la descarga con un archivo real; abrir y guardar por ID las Meras Tenencias que comparten PPU.

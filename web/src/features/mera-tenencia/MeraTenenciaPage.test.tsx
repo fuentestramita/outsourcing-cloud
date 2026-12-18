@@ -114,6 +114,11 @@ function api() {
       status: 200,
       body: { meraTenencia, desdePrimera: false, productos: ['Mera Tenencia'] },
     }),
+    [`GET ${URL}/registro/80`]: () => ({ status: 200, body: meraTenencia }),
+    [`GET ${URL}/registro/81`]: () => ({ status: 200, body: { ...meraTenencia, id: 81 } }),
+    // Another record of the same plate.
+    [`GET ${URL}/registro/85`]: () => ({ status: 200, body: { ...meraTenencia, id: 85 } }),
+    [`PUT ${URL}/registro/85`]: () => ({ status: 200, body: { ...meraTenencia, id: 85 } }),
     [`GET ${URL}/PRIM77`]: () => ({
       status: 200,
       body: {
@@ -122,7 +127,7 @@ function api() {
         productos: ['Primera Inscripción'],
       },
     }),
-    [`GET ${URL}/BCDF12/archivos`]: () => ({
+    [`GET ${URL}/registro/80/archivos`]: () => ({
       status: 200,
       body: { pdf: null, pdfContrato: { nombre: 'MC100.pdf', ref: 'ref.contrato' } },
     }),
@@ -162,8 +167,8 @@ function api() {
       status: 201,
       body: { ...meraTenencia, ...(body as object), id: 81 },
     }),
-    [`PUT ${URL}/BCDF12`]: () => ({ status: 200, body: meraTenencia }),
-    [`POST ${URL}/BCDF12/copiar-reingreso`]: () => ({ status: 201, body: { ppu: 'BCDF12' } }),
+    [`PUT ${URL}/registro/80`]: () => ({ status: 200, body: meraTenencia }),
+    [`POST ${URL}/registro/80/copiar-reingreso`]: () => ({ status: 201, body: { ppu: 'BCDF12' } }),
   });
 }
 
@@ -171,6 +176,20 @@ const enviado = (calls: { key: string; body: unknown }[], key: string) =>
   calls.find((c) => c.key === key)?.body;
 
 describe('MeraTenenciaPage', () => {
+  it('opens a record by its ID and keeps it after saving, though the plate has several', async () => {
+    const { calls } = api();
+    const user = userEvent.setup();
+    const router = renderApp('/mera-tenencia?id=85');
+
+    expect(await screen.findByLabelText('Fólio')).toBeInTheDocument();
+    await user.keyboard('{Control>}g{/Control}');
+    await waitFor(() => {
+      expect(enviado(calls, `PUT ${URL}/registro/85`)).toMatchObject({ ppu: 'BCDF12' });
+    });
+    expect(router.state.location.search).toBe('?id=85');
+    expect(calls.some((c) => c.key === `GET ${URL}/BCDF12`)).toBe(false);
+  });
+
   it('opens the Mera Tenencia of the plate and saves it without the read-only fields', async () => {
     const { calls } = api();
     const user = userEvent.setup();
@@ -195,9 +214,9 @@ describe('MeraTenenciaPage', () => {
 
     await user.keyboard('{Control>}g{/Control}');
     await waitFor(() => {
-      expect(enviado(calls, `PUT ${URL}/BCDF12`)).toBeDefined();
+      expect(enviado(calls, `PUT ${URL}/registro/80`)).toBeDefined();
     });
-    const body = enviado(calls, `PUT ${URL}/BCDF12`) as Record<string, unknown>;
+    const body = enviado(calls, `PUT ${URL}/registro/80`) as Record<string, unknown>;
     expect(body).toMatchObject({
       ppu: 'BCDF12',
       chkRut: true,
@@ -301,7 +320,7 @@ describe('MeraTenenciaPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Copiar' }));
 
     await waitFor(() => {
-      expect(calls.some((c) => c.key === `POST ${URL}/BCDF12/copiar-reingreso`)).toBe(true);
+      expect(calls.some((c) => c.key === `POST ${URL}/registro/80/copiar-reingreso`)).toBe(true);
     });
   });
 });

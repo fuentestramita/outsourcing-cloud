@@ -50,6 +50,7 @@ import {
 import {
   meraTenenciaApi,
   useBusquedaMeraTenencia,
+  useMeraTenencia,
   useCatalogosMeraTenencia,
   useArchivosContrato,
   useArchivosMeraTenencia,
@@ -97,9 +98,14 @@ const busquedaSchema = z
   });
 
 type Busqueda =
-  { modo: 'ppu'; ppu: string } | { modo: 'contrato'; nro: string } | { modo: 'nueva' };
+  | { modo: 'id'; id: number }
+  | { modo: 'ppu'; ppu: string }
+  | { modo: 'contrato'; nro: string }
+  | { modo: 'nueva' };
 
 function leerBusqueda(params: URLSearchParams): Busqueda {
+  const registro = Number(params.get('id'));
+  if (Number.isInteger(registro) && registro > 0) return { modo: 'id', id: registro };
   const ppu = ppuSchema.safeParse(params.get('ppu') ?? '');
   if (ppu.success) return { modo: 'ppu', ppu: ppu.data };
   const nro = (params.get('contrato') ?? '').trim();
@@ -107,6 +113,7 @@ function leerBusqueda(params: URLSearchParams): Busqueda {
   return { modo: 'nueva' };
 }
 
+const rutaRegistro = (registro: number) => `${RUTA}?id=${String(registro)}`;
 const rutaContrato = (nro: string) => `${RUTA}?contrato=${encodeURIComponent(nro)}`;
 
 const id = (n: number | null | undefined) => (n == null ? '' : String(n));
@@ -275,7 +282,8 @@ function CampoRut({
 }
 
 /**
- * Formulario Mera Tenencia (frmMeraTenencia.asp). /mera-tenencia is a new one; ?ppu=X opens the
+ * Formulario Mera Tenencia (frmMeraTenencia.asp). /mera-tenencia is a new one; ?id=N opens that
+ * record (from the Listado Maestro and after saving: a plate may have several); ?ppu=X opens the
  * plate in the active client (or fills a new one from its Primera Inscripción); ?contrato=X lists
  * the plates of the contract to create their Mera Tenencias at once ("Crear Mera Tenencias").
  */
@@ -285,12 +293,14 @@ export default function MeraTenenciaPage() {
   const busqueda = leerBusqueda(params);
   const ppu = busqueda.modo === 'ppu' ? busqueda.ppu : null;
   const nro = busqueda.modo === 'contrato' ? busqueda.nro : null;
+  const registro = busqueda.modo === 'id' ? busqueda.id : null;
   const porPpu = useBusquedaMeraTenencia(ppu);
+  const porId = useMeraTenencia(registro);
   const contrato = useContratoMeraTenencia(nro);
-  const nueva = useNuevaMeraTenencia(busqueda.modo !== 'contrato');
+  const nueva = useNuevaMeraTenencia(busqueda.modo === 'ppu' || busqueda.modo === 'nueva');
   const catalogos = useCatalogosMeraTenencia();
 
-  const error = catalogos.error ?? porPpu.error ?? contrato.error ?? nueva.error;
+  const error = catalogos.error ?? porId.error ?? porPpu.error ?? contrato.error ?? nueva.error;
   if (error) {
     return (
       <>
@@ -299,9 +309,10 @@ export default function MeraTenenciaPage() {
           error={error}
           onReintentar={() => {
             void catalogos.refetch();
+            if (registro !== null) void porId.refetch();
             if (ppu !== null) void porPpu.refetch();
             if (nro !== null) void contrato.refetch();
-            if (nro === null) void nueva.refetch();
+            if (nro === null && registro === null) void nueva.refetch();
           }}
         />
       </>
@@ -310,17 +321,19 @@ export default function MeraTenenciaPage() {
   const base =
     busqueda.modo === 'contrato'
       ? contrato.data?.plantilla
-      : busqueda.modo === 'ppu'
-        ? porPpu.data && (porPpu.data.meraTenencia ?? nueva.data)
-        : nueva.data;
+      : busqueda.modo === 'id'
+        ? porId.data
+        : busqueda.modo === 'ppu'
+          ? porPpu.data && (porPpu.data.meraTenencia ?? nueva.data)
+          : nueva.data;
   if (!catalogos.data || !base) return <Spin aria-label="Cargando" />;
 
-  const actualizado = Math.max(porPpu.dataUpdatedAt, contrato.dataUpdatedAt);
+  const actualizado = Math.max(porId.dataUpdatedAt, porPpu.dataUpdatedAt, contrato.dataUpdatedAt);
   return (
     <Formulario
-      key={`${busqueda.modo}-${ppu ?? nro ?? ''}-${String(actualizado)}`}
+      key={`${busqueda.modo}-${String(registro ?? ppu ?? nro ?? '')}-${String(actualizado)}`}
       base={base}
-      guardada={ppu !== null && porPpu.data?.meraTenencia?.id != null}
+      guardada={(ppu !== null || registro !== null) && base.id !== null}
       desdePrimera={porPpu.data?.desdePrimera ?? false}
       ppuBuscada={ppu}
       nroContrato={nro}
@@ -359,17 +372,17 @@ function Formulario({
   const onKeyDown = useEnterAsTab();
   const formId = useId();
   const modoContrato = nroContrato !== null;
-  const ppuActual = guardada ? base.ppu : null;
-  const guardar = useGuardarMeraTenencia(ppuActual);
-  const archivos = useArchivosMeraTenencia(ppuActual);
+  const idActual = guardada ? base.id : null;
+  const guardar = useGuardarMeraTenencia(idActual);
+  const archivos = useArchivosMeraTenencia(idActual);
   const archivosContrato = useArchivosContrato(nroContrato);
   const eliminar = useEliminarMeraTenencia();
   const crearContrato = useCrearContratoMeraTenencia(nroContrato);
   const copiar = useCopiarAReingreso();
 
   const soloLectura = !tienePermiso(sesion, 'meraTenencia.editar');
-  const puedeEliminar = ppuActual !== null && tienePermiso(sesion, 'meraTenencia.eliminar');
-  const puedeCopiar = ppuActual !== null && tienePermiso(sesion, 'reingresoMeraTenencia.editar');
+  const puedeEliminar = idActual !== null && tienePermiso(sesion, 'meraTenencia.eliminar');
+  const puedeCopiar = idActual !== null && tienePermiso(sesion, 'reingresoMeraTenencia.editar');
   const puedeIrAReingreso = !modoContrato && tienePermiso(sesion, 'reingresoMeraTenencia.ver');
 
   const {
@@ -391,7 +404,7 @@ function Formulario({
     z.output<typeof busquedaSchema>
   >({
     resolver: zodResolver(busquedaSchema),
-    defaultValues: { ppu: ppuBuscada ?? '', contrato: nroContrato ?? '' },
+    defaultValues: { ppu: ppuBuscada ?? (guardada ? base.ppu : ''), contrato: nroContrato ?? '' },
   });
 
   useAvisosBusqueda({
@@ -451,7 +464,7 @@ function Formulario({
     if (!ppu.success) return;
     const digito = digitoVerificadorPpu(ppu.data);
     if (digito) setValue('ppuDv', digito, { shouldDirty: true });
-    if (ppuActual !== null || soloLectura || modoContrato) return;
+    if (idActual !== null || soloLectura || modoContrato) return;
     meraTenenciaApi
       .buscar(ppu.data)
       .then(({ meraTenencia }) => {
@@ -493,7 +506,7 @@ function Formulario({
       onSuccess: (guardado) => {
         setStatus('Los datos fueron guardados');
         void message.success('Los datos fueron guardados');
-        void navigate(rutaFormulario(RUTA, guardado.ppu), { replace: true });
+        if (guardado.id !== null) void navigate(rutaRegistro(guardado.id), { replace: true });
       },
       onError: alFallar,
     });
@@ -534,15 +547,15 @@ function Formulario({
   );
 
   const confirmarEliminar = () => {
-    if (ppuActual === null) return;
+    if (idActual === null) return;
     modal.confirm({
       title: '¿Esta seguro de eliminar la información?',
-      content: `Se eliminará la Mera Tenencia de la patente ${ppuActual}. Esta acción no se puede deshacer.`,
+      content: `Se eliminará la Mera Tenencia de la patente ${base.ppu}. Esta acción no se puede deshacer.`,
       okText: 'Eliminar',
       okButtonProps: { danger: true },
       cancelText: 'Cancelar',
       onOk: () =>
-        eliminar.mutateAsync(ppuActual).then(
+        eliminar.mutateAsync(idActual).then(
           () => {
             setStatus('Mera Tenencia eliminada');
             void message.success('Mera Tenencia eliminada');
@@ -558,14 +571,14 @@ function Formulario({
   };
 
   const confirmarCopiar = () => {
-    if (ppuActual === null) return;
+    if (idActual === null) return;
     modal.confirm({
       title: '¿Copiar a Reingreso MT?',
-      content: `Se creará el Reingreso Mera Tenencia de la patente ${ppuActual} con los datos guardados de esta Mera Tenencia.`,
+      content: `Se creará el Reingreso Mera Tenencia de la patente ${base.ppu} con los datos guardados de esta Mera Tenencia.`,
       okText: 'Copiar',
       cancelText: 'Cancelar',
       onOk: () =>
-        copiar.mutateAsync(ppuActual).then(
+        copiar.mutateAsync(idActual).then(
           ({ ppu }) => {
             void message.success('Se creó el Reingreso Mera Tenencia');
             void navigate(rutaFormulario(RUTA_REINGRESO, ppu));
@@ -761,7 +774,7 @@ function Formulario({
 
   const titulo = modoContrato
     ? `${TITULO} — Contrato ${nroContrato}`
-    : ppuActual === null
+    : idActual === null
       ? `Nueva ${TITULO}`
       : TITULO;
 

@@ -78,6 +78,8 @@ export interface ColumnaPantalla<T = FilaProducto> {
   titulo: string;
   /** How the column is shown: plain text, a right-aligned amount or a PDF file name. */
   tipo?: 'monto' | 'pdf';
+  /** The cell opens the product form of the row, as the links of the ASP. */
+  abreFormulario?: true;
   valor: (fila: T, ctx: Contexto) => string;
 }
 
@@ -115,8 +117,8 @@ const P = {
   origen: col('Origen', 'Origen'),
   recepcion: colFecha('Fecha Recepción Banco', 'FechaRecepcionBanco'),
   tipo: col('Tipo Producto', 'TipoSolicitud'),
-  operacion: col('Nro.Operación', 'NroOperacion'),
-  ppu: { titulo: 'PPU', valor: (f) => ppu(f.PPU) } satisfies Columna,
+  operacion: { ...col('Nro.Operación', 'NroOperacion'), abreFormulario: true } satisfies Columna,
+  ppu: { titulo: 'PPU', abreFormulario: true, valor: (f) => ppu(f.PPU) } satisfies Columna,
   estado: col('Estado RNVM', 'Estado'),
   folio: col('Folio', 'Folio'),
   nroSolicitud: col('Nro.Solicitud', 'NroSolicitudRNVM'),
@@ -250,7 +252,7 @@ export const PANTALLA: Record<'T' | 'P' | 'M' | 'R' | 'A' | 'D', readonly Column
     P.fechaSolicitud,
     P.oficina,
     P.ingresoRnvm,
-    col('Nro.Factura', 'NroFactura'),
+    { ...col('Nro.Factura', 'NroFactura'), abreFormulario: true },
     col('Rut Factura', 'RutEmisorDocumento'),
     colFecha('Fecha Factura', 'FechaDocumento'),
     col('Lugar Factura', 'LugarDocumento'),
@@ -361,9 +363,9 @@ export const PANTALLA: Record<'T' | 'P' | 'M' | 'R' | 'A' | 'D', readonly Column
 
 /** Despacho Correo layout (its own procedure). */
 export const PANTALLA_DESPACHO: readonly ColumnaPantalla<FilaDespacho>[] = [
-  { titulo: 'PPU', valor: (f) => ppuConDigito(texto(f.PPU)) },
+  { titulo: 'PPU', abreFormulario: true, valor: (f) => ppuConDigito(texto(f.PPU)) },
   { titulo: 'Rut Cliente', valor: (f) => texto(f.RutCliente) },
-  { titulo: 'Nro.Operación', valor: (f) => texto(f.NroOperacion) },
+  { titulo: 'Nro.Operación', abreFormulario: true, valor: (f) => texto(f.NroOperacion) },
   { titulo: 'Tipo Producto', valor: (f) => texto(f.TipoSolicitud) || 'Documento' },
   { titulo: 'Fecha Recepción Banco', valor: (f) => fecha(f.FechaRecepcionBanco) },
   { titulo: 'Fecha Entrega', valor: (f) => texto(f.FechaEntregaCorreo) },

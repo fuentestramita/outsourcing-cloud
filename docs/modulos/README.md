@@ -33,7 +33,7 @@ Estados: ✅ probado por el usuario · 🟨 hecho, falta aplicar scripts o revis
 | Control de pagos | [control-pagos.md](control-pagos.md) | `lstControlPagos`, `lstControlPagosExcel` | 017–021 | 🟨 |
 | Flujo de caja | [flujo-caja.md](flujo-caja.md) | `lstFlujoCaja`, `lstFlujoCajaExcel` | 022 | 🟨 |
 | Productos (Listado Maestro) | [productos.md](productos.md) | `lstProductos`, `lstProductosExcel`, `lstArchivoPrettExcel`, `EtiquetasExcel` | 023–028 | 🟨 |
-| Reporte de Entregas | [reporte-entregas.md](reporte-entregas.md) | `lstReporteEntrega` | 029, 030 | 🟨 |
+| Reporte de Entregas | [reporte-entregas.md](reporte-entregas.md) | `lstReporteEntrega`, `vwLEntregaWord`, `vwLEntregaTRWord`, `vwListadoEntregaRIWord`, `vwLEntregaTR` | 029, 030, 052 | 🟨 |
 | Reporte de Gestión | [reporte-gestion.md](reporte-gestion.md) | `lstReporteGestion` | 031 | 🟨 |
 | Reporte de Digitación | [reporte-digitacion.md](reporte-digitacion.md) | `lstReporteDigitacion` | 032, 033 | 🟨 |
 | Reporte Valija | [reporte-valija.md](reporte-valija.md) | `lstReporteValija`, `lstReporteValijaPrint` | 034 | 🟨 |
@@ -47,7 +47,7 @@ Estados: ✅ probado por el usuario · 🟨 hecho, falta aplicar scripts o revis
 | Formulario Reingreso | [reingreso.md](reingreso.md) | `frmReingreso`, `ajaxExistePPU` | 041 | 🟨 |
 | Formulario Alzamiento | [alzamiento.md](alzamiento.md) | `frmAlzamiento` | 042 | 🟨 |
 | Formulario Reingreso Mera Tenencia | [reingreso-mera-tenencia.md](reingreso-mera-tenencia.md) | `frmReingresoMeraTenencia` | 043 | 🟨 |
-| Formulario Mera Tenencia | [mera-tenencia.md](mera-tenencia.md) | `frmMeraTenencia` | 044 | 🟨 |
+| Formulario Mera Tenencia | [mera-tenencia.md](mera-tenencia.md) | `frmMeraTenencia` | 044, 053 | 🟨 |
 | Formulario Primera Inscripción | [primera-inscripcion.md](primera-inscripcion.md) | `frmPrimeraInscripcion` | 045 | 🟨 |
 | Formulario Transferencia | [transferencia.md](transferencia.md) | `frmTransferencia` | 046 | 🟨 |
 | Entregas (4 pantallas) | [entregas.md](entregas.md) | `vwListadoEntrega`, `vwListadoEntregaTR`, `vwListadoEntregaTRBco`, `vwListadoEntregaRI` | 047 | 🟨 |
@@ -60,7 +60,7 @@ Afecta a varios módulos; cada ficha la menciona cuando le toca.
 | Tema | Situación | Dónde se resuelve |
 |---|---|---|
 | Descarga de PDF | Hecha en formularios y listados; `api-file` v2 ya funciona en producción; falta probarlo desde la API Node con un archivo real. Propuestas y Contratos solo muestran el nombre (como el ASP). | [archivos.md](archivos.md) y `MIGRACION.md`, "Descarga de PDF". |
-| Subida de archivos | No migrada (p. ej. "Cargar PDF" en Productos/Mera Tenencia). | Fase de cargas (`carga*`, `upload*`), con almacenamiento de objetos. |
+| Subida de PDF desde los formularios | No se migra ("Cargar PDF" y "?" de los campos Pdf, `CargaPDF.asp`). | Descartada (decisión del usuario, 2026-12-18). |
 | Rate limit en memoria | Sirve con una sola instancia. | Almacén compartido (Redis) al desplegar en Azure. |
 | ~~Formato de fecha de la sesión~~ | **Resuelto (2026-12-17):** el pool de la API abre cada conexión con `dateFormat: 'dmy'` (`api/src/db/pool.ts`), como la sesión en español del ASP; probado con el usuario de la API (`05/12/2026` → 5 de diciembre). Antes el driver usaba `mdy` y los SP originales que guardan o comparan textos `dd/mm/aaaa` sin estilo 103 fallaban con días mayores que 12 o invertían día y mes (casos vistos: `spListadoDespachoCorreo` y `FechaPadron`/`FechaEntregaValija` en `spInsertTransferenciaBanco`). El `SET DATEFORMAT dmy` de `spListadoDespachoCorreo_v2` queda, sin efecto. | En los `_v2` nuevos, no usar literales `aaaa-mm-dd` con `datetime` (en `dmy` se leen como año-día-mes); usar `aaaammdd` o `CONVERT(…, 103)`. |
 | Scripts sin aplicar | 014–022 según el estado de cada módulo; 023–037 aplicados y probados en lectura (2026-12-15 y 16); 038 y 039 aplicados y probados en lectura (039 aplicado por Claude); 040 a 047 aplicados por Claude. | El usuario los aplica y prueba en la UI. |

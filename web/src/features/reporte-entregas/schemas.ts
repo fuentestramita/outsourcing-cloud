@@ -36,6 +36,31 @@ export const paginaEntregasSchema = z.object({
   pageSize: z.number(),
 });
 
+/** GET /api/reporte-entregas/:producto/:ano/:nroEntrega: the sheet, ready to draw. */
+export const hojaEntregaSchema = z.object({
+  titulo: z.string(),
+  numero: z.string(),
+  cliente: z.string(),
+  fecha: z.string(),
+  observaciones: z.string(),
+  columnas: z.array(z.object({ titulo: z.string() })),
+  paginas: z.array(
+    z.object({
+      filas: z.array(z.array(z.string())),
+      totales: z.array(z.object({ etiqueta: z.string(), celdas: z.array(z.string()) })),
+    }),
+  ),
+});
+
+export type HojaEntrega = z.infer<typeof hojaEntregaSchema>;
+
+/** One delivery. */
+export interface ParametrosHoja {
+  producto: ProductoEntrega;
+  ano: number;
+  nroEntrega: number;
+}
+
 const fecha = z
   .string()
   .trim()

@@ -94,7 +94,13 @@ export type CrearContrato = z.output<typeof crearContratoSchema>;
 
 export { ppuSchemas } from '../formulario-producto/comun.schemas.js';
 export const crearSchemas = { body: datosSchema };
-export const modificarSchemas = { params: z.object({ ppu }), body: datosSchema };
+const id = z.coerce
+  .number({ error: 'Registro no válido' })
+  .int('Registro no válido')
+  .positive('Registro no válido')
+  .max(999_999_999_999, 'Registro no válido');
+export const idSchemas = { params: z.object({ id }) };
+export const modificarSchemas = { params: z.object({ id }), body: datosSchema };
 export const contratoSchemas = { params: z.object({ nroOperacion }) };
 export const crearContratoSchemas = {
   params: z.object({ nroOperacion }),

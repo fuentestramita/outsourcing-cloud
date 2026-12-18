@@ -18,7 +18,7 @@ ASP: `vwListadoEntrega.asp`, `vwListadoEntregaTR.asp`, `vwListadoEntregaTRBco.as
 
 ## 2. Decisiones y excepciones
 
-- **Confirmar antes de marcar** (decisión del usuario): el ASP marcaba e imprimía de inmediato. Reimprimir una entrega ya hecha queda para Reporte de Entregas ("Imprimir" y "Generar Word", fase de Word).
+- **Confirmar antes de marcar** (decisión del usuario): el ASP marcaba e imprimía de inmediato. Reimprimir una entrega ya hecha se hace en Reporte de Entregas ("Imprimir" y "Generar Word").
 - **Total de servicio TAG** (Primera Inscripción): el ASP no reiniciaba el total de página de esa columna y sí el total final en cada hoja; aquí cada total se calcula sobre sus filas.
 - **Producción:** si hay filas con `TieneListadoRI = 1` (de algún proceso que la copia local no muestra), no aparecen en Entrega Reingreso. Revisarlo con datos reales.
 

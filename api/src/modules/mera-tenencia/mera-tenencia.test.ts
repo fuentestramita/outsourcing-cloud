@@ -79,7 +79,7 @@ const filaContrato = (extra: Record<string, unknown>) => ({
 });
 
 function setup({ conPrimera = true, archivos = fakeArchivos() } = {}) {
-  const guardadas: string[] = [];
+  const guardadas = new Map<number, string>();
   const fake = createFakeDb({
     spLogin: ({ Usuario }) => {
       const user = users[String(Usuario)];
@@ -88,9 +88,17 @@ function setup({ conPrimera = true, archivos = fakeArchivos() } = {}) {
     spInsertUserTrace: () => [],
     spValidaHorario: () => [{ '': true }],
     spListaClientes: () => [{ ClienteID: 2, Cliente: 'Zeta', URLBotonEntrada: null, Activo: true }],
-    spTraeDatosMeraTenencia_v2: ({ PPU, NroOperacion }) => {
-      if (PPU === 'BCDF12') return [filaDatos()];
-      if (guardadas.includes(String(PPU))) return [filaDatos({ PPU, MaestroID: 71 })];
+    spTraeDatosMeraTenencia_v2: ({ PPU, NroOperacion, MaestroID }) => {
+      if (MaestroID !== null) {
+        const id = Number(MaestroID);
+        const ppu = guardadas.get(id);
+        if (ppu !== undefined) return [filaDatos({ PPU: ppu, MaestroID: id })];
+        // 70 and 75 share the plate.
+        if (id === 70) return [filaDatos()];
+        if (id === 75) return [filaDatos({ MaestroID: 75, NroOperacion: 'C300' })];
+        return [];
+      }
+      if (PPU === 'BCDF12') return [filaDatos(), filaDatos({ MaestroID: 75 })];
       if (PPU === 'PRIM99') return [filaDatos({ PPU, DesdePrimera: true, MaestroID: -1 })];
       if (PPU === null && NroOperacion === 'C100') return [filaDatos()];
       return [];
@@ -119,8 +127,9 @@ function setup({ conPrimera = true, archivos = fakeArchivos() } = {}) {
       },
     ],
     spInsertMeraTenencia: ({ MaestroID, PPU }) => {
-      guardadas.push(String(PPU));
-      return { output: { Status: Number(MaestroID) < 0 ? 71 : MaestroID } };
+      const id = Number(MaestroID) < 0 ? 71 : Number(MaestroID);
+      guardadas.set(id, String(PPU));
+      return { output: { Status: id } };
     },
     spInsertReingresoMeraTenencia: () => ({ output: { Status: 91 } }),
     spDeleteTransferencia: ({ MaestroID }) => ({ output: { Status: MaestroID } }),
@@ -301,14 +310,52 @@ describe('mera tenencia API', () => {
     expect(llamadas(ctx, 'spInsertMeraTenencia')).toHaveLength(0);
   });
 
-  it('modifies keeping the read-only dates and Reenviar Limbo, and deletes', async () => {
+  it('opens, modifies and deletes each record of a repeated plate by its ID', async () => {
     const cookie = await sesion(ctx);
+    const ver = await request(ctx.app).get(`${URL}/registro/75`).set('Cookie', cookie);
+    expect(ver.body).toMatchObject({ id: 75, ppu: 'BCDF12', nroOperacion: 'C300' });
+    expect(llamadas(ctx, 'spTraeDatosMeraTenencia_v2')[0]?.inputs).toEqual({
+      ClienteID: 2,
+      PPU: null,
+      NroOperacion: null,
+      MaestroID: 75,
+    });
+
     const put = await request(ctx.app)
-      .put(`${URL}/BCDF12`)
+      .put(`${URL}/registro/75`)
       .set(CSRF)
       .set('Cookie', cookie)
       .send({ ...datos, ppu: 'BCDF12' });
-    const del = await request(ctx.app).delete(`${URL}/BCDF12`).set(CSRF).set('Cookie', cookie);
+    expect(put.body).toMatchObject({ id: 75 });
+    expect(llamadas(ctx, 'spInsertMeraTenencia')[0]?.inputs).toMatchObject({ MaestroID: 75 });
+
+    await request(ctx.app).delete(`${URL}/registro/75`).set(CSRF).set('Cookie', cookie);
+    expect(llamadas(ctx, 'spDeleteTransferencia')[0]?.inputs).toMatchObject({ MaestroID: 75 });
+  });
+
+  it('answers 404 for a record that is not a Mera Tenencia of the client, without writing', async () => {
+    const cookie = await sesion(ctx);
+    const ruta = `${URL}/registro/999`;
+    const respuestas = [
+      await request(ctx.app).get(ruta).set('Cookie', cookie),
+      await request(ctx.app).put(ruta).set(CSRF).set('Cookie', cookie).send(datos),
+      await request(ctx.app).delete(ruta).set(CSRF).set('Cookie', cookie),
+      await request(ctx.app).post(`${ruta}/copiar-reingreso`).set(CSRF).set('Cookie', cookie),
+    ];
+    expect(respuestas.map((r) => r.status)).toEqual([404, 404, 404, 404]);
+    expect(llamadas(ctx, 'spInsertMeraTenencia')).toHaveLength(0);
+    expect(llamadas(ctx, 'spDeleteTransferencia')).toHaveLength(0);
+    expect(llamadas(ctx, 'spInsertReingresoMeraTenencia')).toHaveLength(0);
+  });
+
+  it('modifies keeping the read-only dates and Reenviar Limbo, and deletes', async () => {
+    const cookie = await sesion(ctx);
+    const put = await request(ctx.app)
+      .put(`${URL}/registro/70`)
+      .set(CSRF)
+      .set('Cookie', cookie)
+      .send({ ...datos, ppu: 'BCDF12' });
+    const del = await request(ctx.app).delete(`${URL}/registro/70`).set(CSRF).set('Cookie', cookie);
 
     expect(put.status).toBe(200);
     expect(llamadas(ctx, 'spInsertMeraTenencia')[0]?.inputs).toMatchObject({
@@ -408,7 +455,7 @@ describe('mera tenencia API', () => {
 
   it('copies the saved Mera Tenencia to a Reingreso MT', async () => {
     const res = await request(ctx.app)
-      .post(`${URL}/BCDF12/copiar-reingreso`)
+      .post(`${URL}/registro/70/copiar-reingreso`)
       .set(CSRF)
       .set('Cookie', await sesion(ctx));
 
@@ -435,7 +482,7 @@ describe('mera tenencia API', () => {
   it('links the PDF of the plate and the one of the contract, "M<Nro.Operación>.pdf"', async () => {
     const ctx = setup({ archivos: fakeArchivos(['zeta/mbcdf12.pdf', 'zeta/mc100.pdf']) });
     const res = await request(ctx.app)
-      .get('/api/mera-tenencia/BCDF12/archivos')
+      .get('/api/mera-tenencia/registro/70/archivos')
       .set('Cookie', await sesion(ctx));
     expect(res.status).toBe(200);
     expect(res.body.pdf).toMatchObject({ nombre: 'MBCDF12.pdf' });

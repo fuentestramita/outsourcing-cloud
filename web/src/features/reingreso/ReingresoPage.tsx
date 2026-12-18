@@ -205,6 +205,7 @@ function Formulario({ reingreso, ppuBuscada, productos, catalogos }: FormularioP
   useAvisosBusqueda({
     ppuBuscada,
     encontrado: reingreso !== null,
+    idAbierto: reingreso?.id,
     productos,
     mensajeNoExiste: `${NO_EXISTE}. Puede ingresarlo como nuevo.`,
     claseNotificacion: styles.notificacion,

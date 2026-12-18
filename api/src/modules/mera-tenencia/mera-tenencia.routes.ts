@@ -12,6 +12,7 @@ import {
   contratoSchemas,
   crearContratoSchemas,
   crearSchemas,
+  idSchemas,
   modificarSchemas,
   ppuSchemas,
   rutSchemas,
@@ -19,9 +20,9 @@ import {
 import { createMeraTenenciaService } from './mera-tenencia.service.js';
 
 /**
- * Formulario Mera Tenencia (frmMeraTenencia.asp). A Mera Tenencia is found by its plate inside the
- * active client, as the ASP searches it (the first one if the plate has several); the plate is its
- * identifier in the routes. /contrato/:nroOperacion is the search by contract and its creation of
+ * Formulario Mera Tenencia (frmMeraTenencia.asp). A search by plate opens the first one of the
+ * active client, as the ASP; a saved one is opened, modified and deleted by its ID (/registro/:id),
+ * because a plate may have several. /contrato/:nroOperacion is the search by contract and its creation of
  * several Mera Tenencias.
  */
 export function createMeraTenenciaRouter(
@@ -65,16 +66,17 @@ export function createMeraTenenciaRouter(
     c.crearContrato,
   );
   router.get('/:ppu', ver, requireCliente, validate(ppuSchemas), c.buscar);
-  router.get('/:ppu/archivos', ver, requireCliente, validate(ppuSchemas), c.archivos);
+  router.get('/registro/:id', ver, requireCliente, validate(idSchemas), c.abrir);
+  router.get('/registro/:id/archivos', ver, requireCliente, validate(idSchemas), c.archivos);
   router.post('/', editar, requireCliente, validate(crearSchemas), c.crear);
-  router.put('/:ppu', editar, requireCliente, validate(modificarSchemas), c.modificar);
-  router.delete('/:ppu', eliminar, requireCliente, validate(ppuSchemas), c.eliminar);
+  router.put('/registro/:id', editar, requireCliente, validate(modificarSchemas), c.modificar);
+  router.delete('/registro/:id', eliminar, requireCliente, validate(idSchemas), c.eliminar);
   router.post(
-    '/:ppu/copiar-reingreso',
+    '/registro/:id/copiar-reingreso',
     ver,
     editarReingreso,
     requireCliente,
-    validate(ppuSchemas),
+    validate(idSchemas),
     c.copiarAReingreso,
   );
   return router;
