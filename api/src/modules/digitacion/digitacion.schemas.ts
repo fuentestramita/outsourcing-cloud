@@ -21,6 +21,7 @@ export const PANTALLAS = {
   // text); kept as the ASP.
   reporteValija: { formulario: 'Reporte Digitación', permiso: 'reporteValija.ver' },
   archivoRegistro: { formulario: 'Genera Archivo TXT', permiso: 'archivoRegistro.generar' },
+  generaDvd: { formulario: 'Genera DVD', permiso: 'generaDvd.generar' },
   cargaBanco: { formulario: 'Carga Banco', permiso: 'cargaBanco.cargar' },
   reingreso: { formulario: 'Formulario Reingreso', permiso: 'reingreso.ver' },
   alzamiento: { formulario: 'Formulario Alzamiento', permiso: 'alzamiento.ver' },

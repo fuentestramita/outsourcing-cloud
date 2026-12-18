@@ -121,7 +121,7 @@ export const mainMenu: MenuGrupo[] = [
         path: '/chile-express',
         permiso: 'chileExpress.generar',
       },
-      { label: 'Genera DVD' },
+      { label: 'Genera DVD', path: '/genera-dvd', permiso: 'generaDvd.generar' },
     ],
   },
 ];

@@ -29,6 +29,8 @@ import {
   type Opcion,
   useEnterAsTab,
 } from '../../shared/ui/form';
+import { BotonesCertificados } from '../certificados/BotonesCertificados';
+import { BotonesImpresos } from '../impresos/BotonesImpresos';
 import { BarraAcciones, EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
 import { useStatus } from '../../shared/ui/status/use-status';
 import { useSesionActiva } from '../auth/sesion-context';
@@ -571,6 +573,12 @@ function Formulario({
         <Button icon={<PlusOutlined />} onClick={nuevo}>
           Nuevo
         </Button>
+      )}
+      {base.id !== null && (
+        <>
+          <BotonesImpresos producto="transferencia" maestroId={base.id} />
+          <BotonesCertificados producto="transferencia" maestroId={base.id} />
+        </>
       )}
       {puedeEliminar && (
         <Button danger icon={<DeleteOutlined />} onClick={confirmarEliminar}>

@@ -21,6 +21,8 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
+# Blank official forms of the printouts (no personal data).
+COPY --chown=node:node assets ./assets
 COPY --chown=node:node package.json ./
 USER node
 EXPOSE 3000

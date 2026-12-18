@@ -4,6 +4,7 @@ import {
   FileExcelOutlined,
   SearchOutlined,
   TagsOutlined,
+  PrinterOutlined,
 } from '@ant-design/icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { App, Button, Table, type TableColumnsType, type TableProps } from 'antd';
@@ -27,6 +28,7 @@ import { EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
 import { useStatus } from '../../shared/ui/status/use-status';
 import { useSesionActiva } from '../auth/sesion-context';
 import { tienePermiso } from '../auth/types';
+import { rutaCertificadosMasivos } from '../certificados/api';
 import { useRegistroDigitacion } from '../digitacion/use-registro-digitacion';
 import {
   useAsignarProductos,
@@ -320,6 +322,20 @@ export default function ListaProductosPage() {
                 title={unAno ? undefined : 'Las etiquetas requieren un solo año de proceso'}
               >
                 Etiquetas
+              </Button>
+              <Button
+                icon={<PrinterOutlined />}
+                onClick={() =>
+                  window.open(
+                    rutaCertificadosMasivos(consulta.filtros),
+                    '_blank',
+                    'popup=yes,width=840,height=700',
+                  )
+                }
+                disabled={sinDatos}
+                title="Certificados Leasing y Copec de los primeros 120 registros del filtro (se abre en otra ventana)"
+              >
+                Certificados Masivos
               </Button>
             </span>
           </div>

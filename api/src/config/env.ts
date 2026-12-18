@@ -87,6 +87,12 @@ const appSchema = z
     // código. Son datos de una persona: van aquí y no en el repositorio. Vacío = sin valor.
     MERA_TENENCIA_RUT_SOLICITANTE: textOrEmpty,
     MERA_TENENCIA_TELEFONO_SOLICITANTE: textOrEmpty,
+    // Certificados (Leasing, Copec, TAG): carpeta privada con plantillas.json e imagenes/ (firmas y datos
+    // de funcionarios de los bancos, fuera del repositorio). Vacío = los certificados responden 503.
+    CERTIFICADOS_DIR: textOrEmpty,
+    // Formularios impresos (Solicitudes, TGR23, Alzamiento): carpeta privada con impresos.json (datos del
+    // solicitante y notarios que el ASP tenía fijos). Vacío = los impresos responden 503.
+    IMPRESOS_DIR: textOrEmpty,
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

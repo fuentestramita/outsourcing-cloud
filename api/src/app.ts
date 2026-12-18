@@ -30,7 +30,18 @@ import { createConsultasLimboRouter } from './modules/consultas-limbo/consultas-
 import { createDireccionesRouter } from './modules/direcciones/direcciones.routes.js';
 import { createDocumentosRouter } from './modules/documentos/documentos.routes.js';
 import { createControlPagosRouter } from './modules/control-pagos/control-pagos.routes.js';
+import {
+  createPlantillasStore,
+  type PlantillasStore,
+} from './modules/certificados/certificados.plantillas.js';
+import { createCertificadosRouter } from './modules/certificados/certificados.routes.js';
+import {
+  createDatosImpresosStore,
+  type DatosImpresosStore,
+} from './modules/impresos/impresos.datos.js';
+import { createImpresosRouter } from './modules/impresos/impresos.routes.js';
 import { createPdfEntregaRouter } from './modules/pdf-entrega/pdf-entrega.routes.js';
+import { createGeneraDvdRouter } from './modules/genera-dvd/genera-dvd.routes.js';
 import { createFlujoCajaRouter } from './modules/flujo-caja/flujo-caja.routes.js';
 import { createProductosRouter } from './modules/productos/productos.routes.js';
 import { createReporteEntregasRouter } from './modules/reporte-entregas/reporte-entregas.routes.js';
@@ -75,6 +86,8 @@ export interface AppDeps {
     | 'FILE_API_KEY'
     | 'FILE_API_TIMEOUT_MS'
     | 'FILE_URL_TTL_SECONDS'
+    | 'CERTIFICADOS_DIR'
+    | 'IMPRESOS_DIR'
   >;
   logger: Logger;
   /** Database access (the connection pool); tests pass a fake. */
@@ -82,6 +95,10 @@ export interface AppDeps {
   isDatabaseReady: () => boolean;
   /** Client of the file service (api-file); tests pass a fake. */
   archivosClient?: ArchivosClient;
+  /** Private templates of the certificates; tests pass a fake. */
+  plantillasCertificados?: PlantillasStore;
+  /** Private data of the printed forms (solicitante, notaries); tests pass a fake. */
+  datosImpresos?: DatosImpresosStore;
 }
 
 const REQUEST_ID = /^[\w-]{8,64}$/;
@@ -94,6 +111,8 @@ export function createApp({
   db,
   isDatabaseReady,
   archivosClient = createArchivosClient(env, logger),
+  plantillasCertificados = createPlantillasStore(env.CERTIFICADOS_DIR),
+  datosImpresos = createDatosImpresosStore(env.IMPRESOS_DIR),
 }: AppDeps): Express {
   const app = express();
 
@@ -164,6 +183,9 @@ export function createApp({
   app.use('/api/contratos', createDocumentosProductoRouter(db, requireAuth, contratosConfig));
   app.use('/api/control-entregas', createControlEntregasRouter(db, requireAuth, archivos));
   app.use('/api/pdf-entrega', createPdfEntregaRouter(archivos, requireAuth));
+  app.use('/api/genera-dvd', createGeneraDvdRouter(db, archivos, requireAuth));
+  app.use('/api/certificados', createCertificadosRouter(db, plantillasCertificados, requireAuth));
+  app.use('/api/impresos', createImpresosRouter(db, datosImpresos, requireAuth));
   app.use(
     '/api/liquidaciones',
     createDocumentosPeriodoRouter(db, requireAuth, liquidacionesConfig, archivos),

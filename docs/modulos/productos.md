@@ -21,7 +21,7 @@ Scripts: 023–028 · Permisos: `productos.ver/editar/eliminar` (perfiles 0, 1 y
 | Filtros (`multiselect` de jQuery en Año proceso y Estado RNVM) | Fieldset "Filtros" con `CampoMultiple` (nuevo en `shared/ui/form`) | Los mismos filtros, etiquetas y valores por defecto (año actual, todos los estados) | Filtros en la URL; "hasta" sin "desde" se rechaza (el ASP lo ignoraba); "hasta" vacío toma el "desde", como el ASP |
 
 **Fuera de alcance:**
-- Certificados Masivos (pendiente, irá con los PDF).
+- Certificados Masivos: botón "Certificados Masivos" junto a Etiquetas; ver [certificados.md](certificados.md).
 - "Cargar PDF" de la asignación en Mera Tenencia: queda para la fase de subida de archivos.
 - Enlaces de PPU y N° de operación a los formularios de cada producto: se muestran como texto hasta migrar esos formularios.
 - Ramas que el ASP no ofrece: "Transferencia a Banco" (opción comentada) y la rama `L` (Prett-Avalúo) de `spListadoProductoNew`.
@@ -59,4 +59,4 @@ Scripts: 023–028 · Permisos: `productos.ver/editar/eliminar` (perfiles 0, 1 y
 - **Prueba de humo de solo lectura** (BD local, cliente 2, 2026-12-15), a través del servicio real: los 31 estados; listado de todos los productos con año actual y "Todos" en 0,15–0,85 s por página (72.557 registros con todos los productos y años; la página 50, 0,7 s); cada fila con tantas celdas como columnas; Excel completo de Primera Inscripción (10.522 filas) en 9,4 s; etiquetas (411 filas) en 0,04 s. Despacho Correo fallaba por el formato de fecha (ver decisiones); con 025 corregido y la conexión normal de la API: 3,6–7,8 s por página (lo que tarda el SP original, también en la página 100), un rango de recepción con días mayores que 12 sin error, y Excel completo (40.701 filas) en 8,1 s.
 - **Falta validar:** comparar con el ASP columnas y Excel por producto; el usuario prueba eliminar y asignar en la UI.
 - **Lento:** Despacho Correo tarda 4–8 s por página porque el SP original arma todas las filas (el ASP hacía lo mismo). Si molesta, hacer un `_v2` con su filtro y paginación en SQL.
-- **Pendiente o temporal:** probar la descarga con un archivo real; Certificados Masivos; "Cargar PDF"; enlaces a formularios de producto.
+- **Pendiente o temporal:** probar la descarga con un archivo real; "Cargar PDF"; enlaces a formularios de producto.

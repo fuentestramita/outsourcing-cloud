@@ -37,6 +37,6 @@ describe('mainMenu', () => {
   it('has each migrated screen once', () => {
     const paths = mainMenu.flatMap((g) => g.items).flatMap((i) => (i.path ? [i.path] : []));
     expect(new Set(paths).size).toBe(paths.length);
-    expect(paths).toHaveLength(35);
+    expect(paths).toHaveLength(36);
   });
 });

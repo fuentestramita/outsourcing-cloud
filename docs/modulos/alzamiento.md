@@ -16,7 +16,7 @@ ASP: `frmAlzamiento.asp` (y `ajaxExistePPU.asp` para el aviso de PPU repetida) �
 | "Guardar": `spInsertAlzamiento` | `POST` (nuevo) o `PUT /:ppu` | SP sin cambios; Material "BGL" si va vacío en el cliente 8; PDF siempre `<PPU>.pdf`; vacíos como NULL (igual que `chkEmpty` del ASP) | — |
 | Campo "Pdf" y "..." abrir; `FileExists` de `A<ppu>.pdf` y luego `<ppu>.pdf` | `GET /:ppu/archivos` y `CampoPdf` | El nombre solo si el archivo existe, con los mismos dos nombres en orden (el ASP nunca vaciaba el campo si no existía: error) | Abrir en otra pestaña con sesión y URL firmada (2026-12-17, [archivos.md](archivos.md)); solo con el registro guardado (no con los datos traídos de otro producto). Subir el PDF sigue pendiente (cargas) |
 | "Eliminar": `spDeleteTransferencia` | Diálogo de confirmación y `DELETE /:ppu` | SP filtrado por cliente | — |
-| "Imprimir Solicitud" (`printAlzamiento.asp`) | No se migra todavía | — | Pendiente con la fase de impresión y PDF |
+| "Imprimir Solicitud" (`printAlzamiento.asp`) | `BotonesImpresos` (con el Alzamiento guardado) | Ver [impresos.md](impresos.md) | — |
 | Botón "C" (Registro Civil), "Volver" a Productos, sección "DATOS VEHÍCULO" (comentada en el ASP) | No se migran | — | — |
 
 ## 2. Decisiones y excepciones

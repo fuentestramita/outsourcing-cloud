@@ -1,0 +1,29 @@
+{
+  "solicitante": {
+    "nombre": "NOMBRE APELLIDO EJEMPLO",
+    "domicilio": "CALLE FICTICIA 123, SANTIAGO",
+    "run": "11.111.111-1",
+    "telefono": "222222222",
+    "comuna": "SANTIAGO",
+    "mail": "solicitante@ejemplo.cl"
+  },
+  "notarios": [
+    {
+      "id": 1,
+      "nombre": "Notario Ejemplo",
+      "apellidoPaterno": "PATERNO",
+      "apellidoMaterno": "MATERNO",
+      "nombres": "NOMBRES",
+      "calle": "CALLE",
+      "numero": "100",
+      "complemento": "OF. 1",
+      "telefono": "222222222",
+      "ciudad": "SANTIAGO",
+      "rut": "22.222.222-2"
+    }
+  ],
+  "meraTenencia": {
+    "derechoInscripcion": "3.330",
+    "total": "3.330"
+  }
+}

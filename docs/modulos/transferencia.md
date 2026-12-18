@@ -18,7 +18,8 @@ ASP: `frmTransferencia.asp` · API: `GET /api/transferencia/catalogos`, `GET /ap
 | Casilla "Alzamiento": `spExisteAlzamiento` + `spInsertAlzamiento` | Igual, en la API después de guardar | Guarda Valor Alzamiento 3330 y, si el cliente no tiene Alzamiento de la placa, crea uno en estado 6 con los datos de la Transferencia (decisión del usuario) | — |
 | "Estado Alzamiento" con enlace (`irAAlzamiento`) | Texto de solo lectura y enlace "Ver Alzamiento" (con `alzamiento.ver`) | — | En Alzamiento se agregó el enlace inverso "Ver Transferencia" |
 | "Eliminar": `spDeleteTransferencia` | Diálogo de confirmación y `DELETE /:ppu` | SP filtrado por cliente | — |
-| "Imprimir Solicitud", "Imprimir TGR23", "Impr.Sol.Alzamiento", "Cert.L.", "Cert.Copec" | No se migran todavía | — | Pendientes con la fase de impresión, PDF y certificados |
+| "Cert.L.", "Cert.Copec" | `BotonesCertificados` (con el registro guardado) | Ver [certificados.md](certificados.md) | — |
+| "Imprimir Solicitud", "Imprimir TGR23", "Impr.Sol.Alzamiento" | `BotonesImpresos` (con el registro guardado) | Ver [impresos.md](impresos.md) | — |
 | PDF ("..." abrir; `T<ppu>.pdf` y luego `<ppu>.pdf`) y PDF Entrega (`<Código Despacho Correo>.pdf`) | `GET /:ppu/archivos` y `CampoPdf` | Los mismos nombres; el nombre solo si el archivo existe (el ASP no comprobaba PDF Entrega y nunca vaciaba PDF) | Abrir en otra pestaña con sesión y URL firmada (2026-12-17, [archivos.md](archivos.md)); solo con el registro guardado (no con los datos traídos de otro producto). Subir el PDF sigue pendiente (cargas) |
 | "?" subir PDF y PDF de los bloques de despacho | Subir no se migra; los PDF de los despachos muestran solo el nombre guardado | — | Subida con la fase de cargas. El "..." de cada despacho abría el PDF Entrega general, no el suyo |
 | Botón "C" (Registro Civil), botones "?" de las listas (`openWinFormNewItemCombo`), "Volver" | No se migran | — | Mismo criterio que los demás formularios de producto |

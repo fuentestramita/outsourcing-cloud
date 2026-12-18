@@ -44,6 +44,7 @@ export type Permiso =
   | 'despachoCorreo.reimprimir'
   | 'chileExpress.generar'
   | 'archivoRegistro.generar'
+  | 'generaDvd.generar'
   | 'cargaBanco.cargar'
   | 'reingreso.ver'
   | 'reingreso.editar'

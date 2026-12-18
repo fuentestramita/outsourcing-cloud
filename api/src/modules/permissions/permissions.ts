@@ -52,6 +52,8 @@ export const PERMISSIONS = [
   // Genera Excel ChileExpress: home.asp shows it to profiles 0, 1 and 3.
   'chileExpress.generar',
   'archivoRegistro.generar',
+  // Genera DVD: home.asp shows it to profiles 0, 1 and 3, with the other PROCESOS.
+  'generaDvd.generar',
   'cargaBanco.cargar',
   // Product forms (Reingreso, Alzamiento, Reingreso Mera Tenencia, Mera Tenencia): home.asp shows them to every profile but 4.
   'reingreso.ver',
@@ -115,6 +117,7 @@ const byPerfil: Readonly<Record<number, readonly Permission[]>> = {
     'despachoCorreo.reimprimir',
     'chileExpress.generar',
     'archivoRegistro.generar',
+    'generaDvd.generar',
     'cargaBanco.cargar',
     'reingreso.ver',
     'reingreso.editar',

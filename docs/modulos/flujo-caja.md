@@ -25,5 +25,5 @@ Permisos: `flujoCaja.ver` (0, 3, 4), `flujoCaja.resultados` (0), `flujoCaja.edit
 ## 3. Estado y deuda técnica
 
 - **Probado:** 11 pruebas de API y 3 de web; tiempos medidos con solo lectura.
-- **Falta validar:** **aplicar 022** y revisión del usuario (grabar UF y costos).
+- **Falta validar:** 022 aplicado por Claude en la BD local (2026-12-18); falta la revisión del usuario (grabar UF y costos).
 - **Pendiente:** nada propio del módulo.

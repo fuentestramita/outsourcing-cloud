@@ -136,4 +136,46 @@ describe('archivos client', () => {
       );
     });
   });
+
+  describe('enlaceZip', () => {
+    const lote = {
+      carpeta: 'Banco Santander',
+      nombres: ['TBCDF12.pdf', 'TKLMN34.pdf'],
+      nombreZip: 'PDF_Transferencia_4_2025.zip',
+    };
+
+    it('asks api-file for a ZIP token with the key, the files and the validity', async () => {
+      const fetchFn = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ Token: 'zz' })));
+      expect(await client(fetchFn).enlaceZip(lote, 60)).toBe('zz');
+      const [url, init] = fetchFn.mock.calls[0] ?? [];
+      expect(url).toBe(`${config.FILE_API_URL}/enlace-zip`);
+      expect(new Headers(init?.headers).get('X-Api-Key')).toBe(config.FILE_API_KEY);
+      expect(JSON.parse(init?.body as string)).toEqual({
+        Carpeta: 'Banco Santander',
+        Nombres: lote.nombres,
+        NombreZip: lote.nombreZip,
+        Segundos: 60,
+      });
+    });
+
+    it('does not call api-file with names not allowed, no files or a wrong ZIP name', async () => {
+      const fetchFn = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ Token: 'zz' })));
+      for (const malo of [
+        { ...lote, nombres: ['../x.pdf'] },
+        { ...lote, nombres: [] },
+        { ...lote, nombreZip: 'a b.zip' },
+        { ...lote, nombreZip: 'x.pdf' },
+      ]) {
+        await expect(client(fetchFn).enlaceZip(malo, 60)).rejects.toMatchObject({ status: 400 });
+      }
+      expect(fetchFn).not.toHaveBeenCalled();
+    });
+
+    it('fails with FileApiError when api-file answers an error', async () => {
+      const fetchFn = vi.fn<typeof fetch>(() =>
+        Promise.resolve(new Response(null, { status: 404 })),
+      );
+      await expect(client(fetchFn).enlaceZip(lote, 60)).rejects.toBeInstanceOf(FileApiError);
+    });
+  });
 });

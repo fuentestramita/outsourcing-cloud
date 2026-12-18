@@ -362,9 +362,11 @@ describe('reingreso API', () => {
         client: {
           existen: () => Promise.reject(new Error('down')),
           enlace: () => Promise.reject(new Error('down')),
+          enlaceZip: () => Promise.reject(new Error('down')),
         },
         calls: [],
         enlaces: [],
+        lotes: [],
       });
       const res = await request(ctx.app)
         .get('/api/reingreso/BCDF12/archivos')

@@ -25,7 +25,8 @@ ASP: `frmMeraTenencia.asp` (y `ajaxExistePPU.asp`, `ajaxTraeDireccion.asp`) · A
 | "Eliminar": `spDeleteTransferencia` | Pide confirmación y llama a `DELETE /:ppu` | — | — |
 | "Copiar a Reingreso MT" (modo `copiar` de `frmReingresoMeraTenencia.asp`) | Botón con confirmación (decisión del usuario): `POST /:ppu/copiar-reingreso` crea el Reingreso MT con los datos guardados y abre ese formulario | Solo con una Mera Tenencia guardada | Se desactiva mientras haya cambios sin guardar |
 | "Ir a Reingreso MT" | Abre `/reingreso-mera-tenencia?ppu=` con la patente del formulario | — | En Reingreso MT se agregó el botón "Ir a Mera Tenencia", que allí quedaba pendiente |
-| Botones "?" de las listas, "Imprimir Solicitud", subir PDF, botón "C" (`validaEstado`, consulta al Registro Civil), "Volver" | No se migran | — | Igual que en Reingreso MT: listas en otro módulo; impresión, PDF y cargas en su fase |
+| Botones "?" de las listas, subir PDF, botón "C" (`validaEstado`, consulta al Registro Civil), "Volver" | No se migran | — | Igual que en Reingreso MT: listas en otro módulo; impresión, PDF y cargas en su fase |
+| "Imprimir Solicitud" (`printSolicitudMeraTenencia.asp`) | `BotonesImpresos` (con el registro guardado) | Ver [impresos.md](impresos.md) | — |
 | `validaProximoTab` (saltos de foco según el Tipo Documento) | No se migra | — | — |
 
 ## 2. Decisiones y excepciones

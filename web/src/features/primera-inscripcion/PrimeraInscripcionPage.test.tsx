@@ -189,6 +189,18 @@ describe('PrimeraInscripcionPage', () => {
     // Blocks 2 and 3 show Origen read-only; block 1 edits it.
     expect(grupo('DESPACHO 1 PLACAS').getByLabelText('Origen')).not.toHaveAttribute('readonly');
     expect(grupo('DESPACHO 3 TAG').getByLabelText('Origen')).toHaveAttribute('readonly');
+    // Certificates of the saved record, in their own window (top and bottom bars).
+    const abrir = vi.spyOn(window, 'open').mockReturnValue(null);
+    const [autTag] = screen.getAllByRole('button', { name: /^Aut\.TAG/ });
+    expect(screen.getAllByRole('button', { name: /^Cert\.L\./ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /^Cert\.Copec/ })).toHaveLength(2);
+    if (!autTag) throw new Error('sin Aut.TAG');
+    await user.click(autTag);
+    expect(abrir).toHaveBeenCalledWith(
+      '/certificados/primeraInscripcion/tag/80',
+      '_blank',
+      'popup=yes',
+    );
 
     await user.type(grupo('DESPACHO 3 TAG').getByLabelText('Observaciones'), 'nota');
     await user.keyboard('{Control>}g{/Control}');
@@ -220,6 +232,7 @@ describe('PrimeraInscripcionPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Nueva Primera Inscripción' }),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Cert\.L\./ })).not.toBeInTheDocument();
     expect(
       await screen.findAllByText('Debe ingresar el rut del cliente para buscar'),
     ).not.toHaveLength(0);

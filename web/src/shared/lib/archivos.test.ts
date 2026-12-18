@@ -39,7 +39,7 @@ describe('abrirArchivo', () => {
       { key: 'POST /api/archivos/abrir', search: '', body: { ref: 'ref.firmada' } },
     ]);
     const nombreVentana = open.mock.calls[0]?.[1];
-    expect(open).toHaveBeenCalledWith('about:blank', expect.stringMatching(/^pdf-/));
+    expect(open).toHaveBeenCalledWith('about:blank', expect.stringMatching(/^archivo-/));
     expect(ventana.opener).toBeNull();
     expect(enviados).toEqual([
       {
@@ -58,7 +58,9 @@ describe('abrirArchivo', () => {
     fakeApi({
       'POST /api/archivos/abrir': () => ({
         status: 404,
-        body: { error: { code: 'NOT_FOUND', message: 'El archivo ya no existe. Vuelva a buscar.' } },
+        body: {
+          error: { code: 'NOT_FOUND', message: 'El archivo ya no existe. Vuelva a buscar.' },
+        },
       }),
     });
 

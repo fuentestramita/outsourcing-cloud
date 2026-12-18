@@ -22,6 +22,8 @@ Estados: ✅ probado por el usuario · 🟨 hecho, falta aplicar scripts o revis
 | Propuestas y Contratos | [propuestas-contratos.md](propuestas-contratos.md) | `lstPropuestas`, `frmPropuestas`, `lstContratos`, `frmContratos` | 003, 004 | ✅ Propuestas · 🟨 Contratos |
 | Control de entregas | [control-entregas.md](control-entregas.md) | `lstControlEntregas` | 005 | 🟨 |
 | PDF Entrega | [pdf-entrega.md](pdf-entrega.md) | `lstPDFEntrega` | — | 🟨 |
+| Certificados Leasing, Copec y TAG | [certificados.md](certificados.md) | `CertificadoLeasing`, `CertificadoLeasingCopec`, `CertificadoTAG` | 048 | 🟨 |
+| Formularios impresos (Solicitudes, TGR23, Alzamiento, Mera Tenencia) | [impresos.md](impresos.md) | `printSolicitud`, `printSolicitudTransfer`, `printTGR23`, `printAlzamientoTransferencia`, `printAlzamiento`, `printSolicitudMeraTenencia` | 049, 050 | 🟨 |
 | Liquidaciones y Facturas | [liquidaciones-facturas.md](liquidaciones-facturas.md) | `lstLiquidaciones`, `frmLiquidaciones`, `lstCargaFacturas`, `frmCargaFacturas` | 006 | 🟨 |
 | Histórico de carga | [historico-carga.md](historico-carga.md) | `lstHistoricoCarga` | 007–009 | ✅ |
 | Búsqueda de direcciones | [direcciones.md](direcciones.md) | `lstBuscaDireccion` | 011 | ✅ |
@@ -40,6 +42,7 @@ Estados: ✅ probado por el usuario · 🟨 hecho, falta aplicar scripts o revis
 | Despacho Correo | [despacho-correo.md](despacho-correo.md) | `printDespachoCorreo`, `pagPrintDespachoCorreo` | 037 | 🟨 |
 | Genera Excel ChileExpress | [chile-express.md](chile-express.md) | `vwChileExpress` | 038 | 🟨 |
 | Genera Archivo TXT | [archivo-registro.md](archivo-registro.md) | `lstArchivoEnviar`, `ArchivoRegistro` | 039 | 🟨 |
+| Genera DVD | [genera-dvd.md](genera-dvd.md) | `lstGeneraDVD`; `api-file` v2 `enlace-zip` y `zip` | 051 | 🟨 |
 | Carga de banco | [carga-banco.md](carga-banco.md) | `carga`, `upload` y las 8 `carga*` de cada producto | 040 | 🟨 |
 | Formulario Reingreso | [reingreso.md](reingreso.md) | `frmReingreso`, `ajaxExistePPU` | 041 | 🟨 |
 | Formulario Alzamiento | [alzamiento.md](alzamiento.md) | `frmAlzamiento` | 042 | 🟨 |
@@ -48,7 +51,7 @@ Estados: ✅ probado por el usuario · 🟨 hecho, falta aplicar scripts o revis
 | Formulario Primera Inscripción | [primera-inscripcion.md](primera-inscripcion.md) | `frmPrimeraInscripcion` | 045 | 🟨 |
 | Formulario Transferencia | [transferencia.md](transferencia.md) | `frmTransferencia` | 046 | 🟨 |
 | Entregas (4 pantallas) | [entregas.md](entregas.md) | `vwListadoEntrega`, `vwListadoEntregaTR`, `vwListadoEntregaTRBco`, `vwListadoEntregaRI` | 047 | 🟨 |
-| Archivos (descarga de PDF) | [archivos.md](archivos.md) | `FileExists` y enlaces `./PDFS/…` de cada página; `api-file` v2 (C#) | — | 🔧 Formularios y listados hechos; PDF Entrega hecho; `api-file` v2 publicado; falta Genera DVD |
+| Archivos (descarga de PDF) | [archivos.md](archivos.md) | `FileExists` y enlaces `./PDFS/…` de cada página; `api-file` v2 (C#) | — | 🟨 Formularios, listados, PDF Entrega y Genera DVD hechos; `api-file` v2 publicado; falta publicar el ZIP de Genera DVD |
 
 ## Deuda técnica transversal
 

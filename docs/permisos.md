@@ -54,7 +54,7 @@ en BD) ya no hace falta: Procedimientos no se migra (decisión del usuario, 2026
 | `flujoCaja.ver` | ✔ | | ✔ | ✔ | `GET /api/flujo-caja/costos` (Costos Adicionales) |
 | `flujoCaja.resultados` | ✔ | | | | `GET /api/flujo-caja/reporte`, `GET /api/flujo-caja/excel`, `GET /api/flujo-caja/clientes` (en el ASP los resultados solo se muestran al perfil 0) |
 | `flujoCaja.editar` | ✔ | | ✔ | | `PUT /api/flujo-caja/costos`, `PUT /api/flujo-caja/uf` (el perfil 4 queda solo de consulta por decisión del usuario, 2026-12-15) |
-| `productos.ver` | ✔ | ✔ | ✔ | | `GET /api/productos`, `/estados`, `/excel`, `/excel-prett`, `/etiquetas` (Listado Maestro del cliente activo) |
+| `productos.ver` | ✔ | ✔ | ✔ | | `GET /api/productos`, `/estados`, `/excel`, `/excel-prett`, `/etiquetas` (Listado Maestro del cliente activo); `GET /api/certificados/masivos` (Certificados Masivos, con los mismos filtros) |
 | `productos.editar` | ✔ | ✔ | ✔ | | `POST /api/productos/asignar` (como el ASP: perfiles 0, 1 y 3) |
 | `productos.eliminar` | ✔ | ✔ | ✔ | | `POST /api/productos/eliminar` (como el ASP: perfiles 0, 1 y 3) |
 | `reporteEntregas.ver` | ✔ | ✔ | ✔ | ✔ | `GET /api/reporte-entregas` ("Reporte Entregas" está en los dos menús de `home.asp`) |
@@ -69,20 +69,21 @@ en BD) ya no hace falta: Procedimientos no se migra (decisión del usuario, 2026
 | `despachoCorreo.reimprimir` | ✔ | ✔ | ✔ | | `GET /api/despacho-correo/reimpresion`, `POST /api/despacho-correo/reimpresion/:id` (exige cliente activo) |
 | `chileExpress.generar` | ✔ | ✔ | ✔ | | `GET /api/chile-express`, `GET /api/chile-express/excel` (Genera Excel ChileExpress; todos los clientes, como el ASP; no depende del cliente activo) |
 | `archivoRegistro.generar` | ✔ | ✔ | ✔ | | `GET /api/archivo-registro`, `POST /api/archivo-registro/vista-previa`, `POST /api/archivo-registro/generar`, `GET /api/archivo-registro/envios/:correlativo` (Genera Archivo TXT; exige cliente activo) |
+| `generaDvd.generar` | ✔ | ✔ | ✔ | | `GET /api/genera-dvd/excel`, `POST /api/genera-dvd/zip` (Genera DVD; en `home.asp` en PROCESOS para los perfiles 0, 1 y 3; exige cliente activo) |
 | `cargaBanco.cargar` | ✔ | ✔ | ✔ | | `POST /api/carga-banco` (Carga de banco; exige cliente activo) |
 | `reingreso.ver` | ✔ | ✔ | ✔ | | `GET /api/reingreso/catalogos`, `GET /api/reingreso/:ppu` (Formulario Reingreso; exige cliente activo salvo las listas) |
 | `reingreso.editar` | ✔ | ✔ | ✔ | | `POST /api/reingreso`, `PUT /api/reingreso/:ppu` |
 | `reingreso.eliminar` | ✔ | ✔ | ✔ | | `DELETE /api/reingreso/:ppu` |
-| `alzamiento.ver` | ✔ | ✔ | ✔ | | `GET /api/alzamiento/catalogos`, `GET /api/alzamiento/:ppu` (Formulario Alzamiento; exige cliente activo salvo las listas) |
+| `alzamiento.ver` | ✔ | ✔ | ✔ | | `GET /api/alzamiento/catalogos`, `GET /api/alzamiento/:ppu` (Formulario Alzamiento; exige cliente activo salvo las listas); `GET /api/impresos/alzamiento/:maestroId` (Imprimir Solicitud) |
 | `alzamiento.editar` | ✔ | ✔ | ✔ | | `POST /api/alzamiento`, `PUT /api/alzamiento/:ppu` |
 | `alzamiento.eliminar` | ✔ | ✔ | ✔ | | `DELETE /api/alzamiento/:ppu` |
-| `reingresoMeraTenencia.ver` | ✔ | ✔ | ✔ | | `GET /api/reingreso-mera-tenencia/catalogos`, `GET /api/reingreso-mera-tenencia/:ppu` (Formulario Reingreso Mera Tenencia; exige cliente activo salvo las listas) |
+| `reingresoMeraTenencia.ver` | ✔ | ✔ | ✔ | | `GET /api/reingreso-mera-tenencia/catalogos`, `GET /api/reingreso-mera-tenencia/:ppu` (Formulario Reingreso Mera Tenencia; exige cliente activo salvo las listas); `GET /api/impresos/solicitudMeraTenencia/:maestroId` (Imprimir Solicitud; basta este permiso o el del otro formulario de Mera Tenencia) |
 | `reingresoMeraTenencia.editar` | ✔ | ✔ | ✔ | | `POST /api/reingreso-mera-tenencia`, `PUT /api/reingreso-mera-tenencia/:ppu` |
 | `reingresoMeraTenencia.eliminar` | ✔ | ✔ | ✔ | | `DELETE /api/reingreso-mera-tenencia/:ppu` |
-| `meraTenencia.ver` | ✔ | ✔ | ✔ | | `GET /api/mera-tenencia/catalogos`, `GET /api/mera-tenencia/nueva`, `GET /api/mera-tenencia/nombre-rut/:rut`, `GET /api/mera-tenencia/:ppu`, `GET /api/mera-tenencia/contrato/:nroOperacion` (Formulario Mera Tenencia; exige cliente activo salvo las listas y el nombre por RUT) |
+| `meraTenencia.ver` | ✔ | ✔ | ✔ | | `GET /api/mera-tenencia/catalogos`, `GET /api/mera-tenencia/nueva`, `GET /api/mera-tenencia/nombre-rut/:rut`, `GET /api/mera-tenencia/:ppu`, `GET /api/mera-tenencia/contrato/:nroOperacion` (Formulario Mera Tenencia; exige cliente activo salvo las listas y el nombre por RUT); `GET /api/impresos/solicitudMeraTenencia/:maestroId` (Imprimir Solicitud; basta este permiso o el del otro formulario de Mera Tenencia) |
 | `meraTenencia.editar` | ✔ | ✔ | ✔ | | `POST /api/mera-tenencia`, `PUT /api/mera-tenencia/:ppu`, `POST /api/mera-tenencia/contrato/:nroOperacion` (Crear Mera Tenencias). `POST /api/mera-tenencia/:ppu/copiar-reingreso` exige `meraTenencia.ver` y `reingresoMeraTenencia.editar` |
 | `meraTenencia.eliminar` | ✔ | ✔ | ✔ | | `DELETE /api/mera-tenencia/:ppu` |
-| `primeraInscripcion.ver` | ✔ | ✔ | ✔ | | `GET /api/primera-inscripcion/catalogos`, `GET /api/primera-inscripcion/nueva`, `GET /api/primera-inscripcion/buscar`, `GET /api/primera-inscripcion/modelos/:marcaId`, `GET /api/primera-inscripcion/cit/:codigo`, `GET /api/primera-inscripcion/cliente-rut/:rut`, `GET /api/primera-inscripcion/:id` (Formulario Primera Inscripción; exige cliente activo salvo las listas, modelos, CIT y RUT) |
+| `primeraInscripcion.ver` | ✔ | ✔ | ✔ | | `GET /api/impresos/solicitudPrimeraInscripcion/:maestroId` (Impr.Solicitud; los de Transferencia, `GET /api/impresos/:documento/:maestroId` con `solicitudTransferencia`, `tgr23` o `solicitudAlzamiento`, piden `transferencia.ver`; los fondos `GET /api/impresos/fondos/:nombre` solo piden sesión y cliente activo), `POST /api/certificados/primeraInscripcion/:tipo` (Cert.L., Cert.Copec, Aut.TAG; también `transferencia.ver` para los de Transferencia; las imágenes `GET /api/certificados/imagenes/:nombre` solo piden sesión y cliente activo), `GET /api/primera-inscripcion/catalogos`, `GET /api/primera-inscripcion/nueva`, `GET /api/primera-inscripcion/buscar`, `GET /api/primera-inscripcion/modelos/:marcaId`, `GET /api/primera-inscripcion/cit/:codigo`, `GET /api/primera-inscripcion/cliente-rut/:rut`, `GET /api/primera-inscripcion/:id` (Formulario Primera Inscripción; exige cliente activo salvo las listas, modelos, CIT y RUT) |
 | `primeraInscripcion.editar` | ✔ | ✔ | ✔ | | `POST /api/primera-inscripcion`, `PUT /api/primera-inscripcion/:id` |
 | `primeraInscripcion.eliminar` | ✔ | ✔ | ✔ | | `DELETE /api/primera-inscripcion/:id` |
 | `transferencia.ver` | ✔ | ✔ | ✔ | | `GET /api/transferencia/catalogos`, `GET /api/transferencia/formulario-nuevo`, `GET /api/transferencia/modelos/:marcaId`, `GET /api/transferencia/direccion/:rut`, `GET /api/transferencia/:ppu` (Formulario Transferencia; exige cliente activo salvo las listas, los modelos y la dirección por RUT) |

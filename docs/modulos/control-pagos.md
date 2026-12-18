@@ -25,5 +25,5 @@ Permisos: `controlPagos.ver` (0, 1, 3, 4), `controlPagos.editar` (0, 1, 3)
 ## 3. Estado y deuda técnica
 
 - **Probado:** pruebas de API y web; mediciones de solo lectura.
-- **Falta validar:** **aplicar 017 a 021** y que el usuario pruebe las asignaciones. En la BD local el último reembolso es de 2020-08 y el último cobro de 2019-08.
+- **Falta validar:** 017 a 021 ya aplicados en la BD local (verificado 2026-12-18); falta que el usuario pruebe las asignaciones. En la BD local el último reembolso es de 2020-08 y el último cobro de 2019-08.
 - **Pendiente:** probar la descarga con un archivo real cuando `api-file` v2 esté publicado.

@@ -56,6 +56,13 @@ const ReporteValijaPage = lazy(() => import('../features/reporte-valija/ReporteV
 const ImprimirValijaPage = lazy(() => import('../features/reporte-valija/ImprimirValijaPage'));
 const EntregaPage = lazy(() => import('../features/entregas/EntregaPage'));
 const ImprimirEntregaPage = lazy(() => import('../features/entregas/ImprimirEntregaPage'));
+const ImprimirFormularioPage = lazy(() => import('../features/impresos/ImprimirFormularioPage'));
+const CertificadosMasivosPage = lazy(
+  () => import('../features/certificados/CertificadosMasivosPage'),
+);
+const ImprimirCertificadoPage = lazy(
+  () => import('../features/certificados/ImprimirCertificadoPage'),
+);
 const FlujoCajaPage = lazy(() => import('../features/flujo-caja/FlujoCajaPage'));
 const ReporteConsultasLimboPage = lazy(
   () => import('../features/consultas-limbo/ReporteConsultasLimboPage'),
@@ -67,6 +74,7 @@ const ListaHistoricoCargaPage = lazy(
   () => import('../features/historico-carga/ListaHistoricoCargaPage'),
 );
 const PdfEntregaPage = lazy(() => import('../features/pdf-entrega/PdfEntregaPage'));
+const GeneraDvdPage = lazy(() => import('../features/genera-dvd/GeneraDvdPage'));
 const ListaControlEntregasPage = lazy(
   () => import('../features/control-entregas/ListaControlEntregasPage'),
 );
@@ -115,6 +123,44 @@ export const routes: RouteObject[] = [
       <RequireAuth>
         <Suspense fallback={<Spin aria-label="Cargando" fullscreen />}>
           <ImprimirValijaPage />
+        </Suspense>
+      </RequireAuth>
+    ),
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    // Printed forms (Solicitud, TGR23, Solicitud de Alzamiento) of Primera Inscripción and Transferencia:
+    // with a session but outside the common layout, as printSolicitud.asp and the others.
+    path: '/impresos/:documento/:maestroId',
+    element: (
+      <RequireAuth>
+        <Suspense fallback={<Spin aria-label="Cargando" fullscreen />}>
+          <ImprimirFormularioPage />
+        </Suspense>
+      </RequireAuth>
+    ),
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    // Certificados Masivos (button of Productos), with the list filters in the URL; outside the layout.
+    path: '/certificados/masivos',
+    element: (
+      <RequireAuth>
+        <Suspense fallback={<Spin aria-label="Cargando" fullscreen />}>
+          <CertificadosMasivosPage />
+        </Suspense>
+      </RequireAuth>
+    ),
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    // Certificates (Cert.L., Cert.Copec, Aut.TAG) of Primera Inscripción and Transferencia: with a
+    // session but outside the common layout, as CertificadoLeasing.asp and the others printed them.
+    path: '/certificados/:producto/:tipo/:maestroId',
+    element: (
+      <RequireAuth>
+        <Suspense fallback={<Spin aria-label="Cargando" fullscreen />}>
+          <ImprimirCertificadoPage />
         </Suspense>
       </RequireAuth>
     ),
@@ -187,6 +233,7 @@ export const routes: RouteObject[] = [
         element: <EntregaPage key={producto} producto={producto} />,
       })),
       { path: 'archivo-registro', element: <ArchivoRegistroPage /> },
+      { path: 'genera-dvd', element: <GeneraDvdPage /> },
       { path: 'flujo-caja', element: <FlujoCajaPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

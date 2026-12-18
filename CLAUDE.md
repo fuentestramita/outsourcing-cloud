@@ -461,6 +461,10 @@ Ant Design se adapta al estilo de §7.1; no se usa su aspecto por defecto donde 
   mayúsculas, y distintos por producto cuando el ASP los distingue: el cliente llama al mismo dato de
   distinta manera según el producto (decisión del usuario, 2026-12-15). No normalizarlos ni
   "corregirlos" aunque el dato mostrado no coincida con el título.
+- **Datos personales fijos en el ASP** (firmas, nombres y RUT de funcionarios, textos legales con datos de
+  personas): nunca al repositorio. Van en una carpeta privada leída por la API (ejemplo: certificados, con
+  `CERTIFICADOS_DIR`, plantilla validada con zod y ejemplo ficticio en `api/certificados.ejemplo/`), y sus
+  imágenes se sirven con sesión y solo las del cliente activo. Datos sueltos de una persona: variables de entorno.
 - **Casillas Sí/No** con `CampoCasilla` de `shared/ui/form` (etiqueta a la izquierda como los demás campos).
 - **EXECUTE de los SP nuevos** en un script numerado `db/scripts/NNN_permisos_api_<modulo>.sql`.
 - **Pruebas de humo contra la BD local:** Claude aplica el script del módulo (§3) y prueba en solo

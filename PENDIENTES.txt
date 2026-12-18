@@ -1,0 +1,196 @@
+PENDIENTES DE LA MIGRACIÓN TRAMITA / OUTSOURCING (ASP -> Node + React)
+Actualizado: 18/12/2026. Fuente: MIGRACION.md y fichas de docs/modulos/.
+
+Leyenda:
+  [MIGRAR]    falta migrar (código nuevo)
+  [PROBAR]    migrado; falta tu revisión en la UI (las escrituras las pruebas tú)
+  [DECIDIR]   falta una decisión o confirmación tuya
+  [TÉCNICO]   deuda técnica o tarea de despliegue
+
+
+======================================================================
+1. LO QUE FALTA MIGRAR
+======================================================================
+
+- Reporte de Entregas: Word e Imprimir
+  (vwLEntregaWord.asp, vwLEntregaTRWord.asp, vwLEntregaRIWord.asp, vwLEntregaTR.asp, vwLEntregaValijaWord.asp)
+  [MIGRAR] Fase de Word: generar el .docx en el servidor.
+  [DECIDIR] Entrega Valija: solo si el SP existe en producción.
+
+- Cambio de clave (CambioClave.asp)
+  [DECIDIR] Bloqueado: espera la decisión de claves con hash (argon2id/bcrypt) y su coordinación con el ASP
+            y la Extranet (CLAUDE.md §9.2). Requiere SP nuevo.
+
+- Productos: "Cargar PDF" y enlaces a los formularios de producto
+  [MIGRAR] Pendientes en la pantalla de Productos.
+
+- Páginas sin enlaces (vwListadoPrimeraInscripcion.asp y ajaxListadoPrimeraInscripcion.asp, ListaTransferencia.asp,
+  pagEntregaP.asp, printConDiv.asp, printSinDiv.asp, vwLEntregaAWord.asp, vwListadoEntregaRIWord.asp)
+  [DECIDIR] Propuesto no migrarlas: ninguna página, menú ni .js las abre. Falta tu confirmación.
+
+- frmTransferenciaBanco.asp
+  [DECIDIR] No se migró: solo la enlazan home.asp y lstProductos.asp. Confirmar si se usa.
+
+
+======================================================================
+2. MÓDULOS MIGRADOS: QUÉ FALTA EN CADA UNO
+======================================================================
+
+--- CONSULTAS / LISTADOS ---
+
+- Propuestas y Contratos
+  [PROBAR] Revisión de Contratos.
+  [DECIDIR] En qué carpeta están los PDF (hoy se muestra el nombre guardado, sin enlace, como el ASP).
+
+- Control de entregas
+  [PROBAR] Revisión general y el nombre del PDF con un archivo real.
+
+- Liquidaciones y Facturas
+  [PROBAR] Revisión general y descarga de un PDF real.
+
+- Productos (Listado Maestro)
+  [PROBAR] Comparar columnas y Excel por producto con el ASP; eliminar y asignar en la UI; descarga de un PDF real.
+  [PROBAR] Certificados Masivos (nuevo): imprimir y comparar con el ASP. Usa los primeros 120 registros del
+           filtro, Leasing y Copec de cada uno, como el ASP.
+
+- Documentos
+  [PROBAR] Guardar, eliminar y asignar ChileExpress (scripts 014 a 016 ya aplicados en la BD local).
+  [TÉCNICO] spTraeUltimaDireccionCliente tarda ~3 s.
+
+- Control de pagos
+  [PROBAR] Asignar reembolsos y cobros (scripts 017 a 021 ya aplicados en la BD local).
+
+- Flujo de caja
+  [PROBAR] Grabar UF y costos. El script 022 lo apliqué hoy en la BD local (faltaba).
+
+- Reporte de Entregas
+  [PROBAR] Comparar con el ASP (la API no tiene permiso sobre el SP original para compararlo).
+
+- Reporte de Gestión
+  [PROBAR] Comparar las cifras con el ASP.
+
+- Reporte de Digitación
+  [PROBAR] Revisión en la UI.
+
+- Reporte Valija
+  [PROBAR] Con datos del día (la copia local no tiene digitación reciente) y la impresión.
+
+- Reporte de consultas Limbo
+  [DECIDIR] Confirmar si Limbo sigue registrando consultas (trazaLimbo tiene muy pocas filas); si no, se podría retirar.
+
+- Búsqueda de direcciones
+  [TÉCNICO] Evaluar un índice si la búsqueda por N° de operación se pone lenta (sin pedido por ahora).
+
+- Avalúo fiscal
+  [TÉCNICO] Revisar los avisos de exceljs al actualizar dependencias.
+
+- PDF Entrega
+  [PROBAR] Revisión y prueba con un archivo real.
+
+--- PROCESOS / INTERFACES ---
+
+- Carga de banco
+  [PROBAR] Con archivos reales del banco de cada producto (la carga escribe en la BD).
+
+- Horarios de acceso
+  [PROBAR] Guardar en la UI comparando con el ASP.
+
+- Contribuciones
+  [PROBAR] Grabar en la UI.
+
+- Despacho Correo
+  [PROBAR] Imprimir y comparar con el ASP (incluye lector de código de barras). Ojo: abrir la impresión masiva
+           marca los pendientes en la BD.
+
+- Genera Excel ChileExpress
+  [PROBAR] Abrir el archivo y cargarlo en Chilexpress.
+
+- Genera Archivo TXT (Registro)
+  [PROBAR] Generar un archivo (marca trámites en la BD) y compararlo con uno del ASP.
+
+- Genera DVD (nuevo)
+  [TÉCNICO] Publicar en producción el api-file con los endpoints nuevos (enlace-zip y zip): recompilar y copiar
+            api-file.dll. Respaldo previo: D:\ARCHIVOS\PROYECTOS\TRAMITA\api-file\api-file-respaldo-2026-12-18.zip.
+  [PROBAR] Descargar el Excel y el ZIP de un mes real y compararlos con lo que generaba el ASP.
+           En el Excel cada dato va ahora bajo su título, así que cuatro productos difieren del ASP a propósito.
+  [PROBAR] El Excel de Reingreso y Reingreso MT con datos reales (en la prueba local dieron 0 filas).
+
+--- ENTREGAS ---
+
+- Entregas (Primera Inscripción, Transferencia, Transferencia Banco, Reingreso)
+  [PROBAR] Marcar una entrega real en cada producto y revisar la hoja impresa (la copia local no tiene pendientes).
+
+--- FORMULARIOS DE PRODUCTO ---
+
+- Primera Inscripción
+  [PROBAR] Guardar (nueva y existente, con despachos) y eliminar.
+  [PROBAR] Impr.Solicitud, Cert.L., Cert.Copec y Aut.TAG.
+
+- Transferencia
+  [PROBAR] Crear, modificar y eliminar (incluye el Alzamiento automático).
+  [PROBAR] Imprimir Solicitud, Imprimir TGR23, Impr.Sol.Alzamiento, Cert.L. y Cert.Copec.
+
+- Alzamiento
+  [PROBAR] Crear, modificar y eliminar.
+  [PROBAR] "Imprimir Solicitud" (nuevo, printAlzamiento.asp).
+
+- Reingreso
+  [PROBAR] Crear, modificar y eliminar (la copia local no tiene Reingresos).
+
+- Reingreso Mera Tenencia
+  [PROBAR] Crear, modificar y eliminar.
+  [PROBAR] "Imprimir Solicitud" (nuevo, printSolicitudMeraTenencia.asp).
+
+- Mera Tenencia
+  [PROBAR] Cargar en api/.env MERA_TENENCIA_RUT_SOLICITANTE y MERA_TENENCIA_TELEFONO_SOLICITANTE; luego guardar,
+           eliminar, "Crear Mera Tenencias" y "Copiar a Reingreso MT".
+  [PROBAR] "Imprimir Solicitud" (nuevo, printSolicitudMeraTenencia.asp).
+
+--- IMPRESOS Y CERTIFICADOS ---
+
+- Certificados Leasing, Copec y TAG
+  [PROBAR] Imprimir los tres de un registro real y comparar con el ASP (márgenes y firmas). Cada apertura suma
+           1 al correlativo, como el ASP.
+
+- Formularios impresos (Solicitudes, TGR23, Alzamiento, Mera Tenencia)
+  [PROBAR] Imprimir cada uno sobre el papel real y comparar con el ASP (márgenes del navegador).
+  [DECIDIR] Montos fijos "27.540" (Solicitud de Transferencia) y "4.300.-" (Alzamiento): ¿siguen vigentes o deben
+            salir de la configuración?
+
+
+======================================================================
+3. TEMAS GENERALES
+======================================================================
+
+- Descarga de PDF
+  [TÉCNICO] Publicar api-file v2 y probar la descarga con archivos reales en todos los módulos con PDF.
+
+- Git
+  [TÉCNICO] Desde el commit inicial no se ha hecho commit: certificados, impresos y los cambios de hoy están sin
+            confirmar en develop.
+
+- Decisiones pendientes de CLAUDE.md §9
+  [DECIDIR] Claves con hash y SP nuevos (coordinado con la Extranet).
+  [DECIDIR] Permisos por perfil en BD frente a las listas fijas de UserID.
+  [DECIDIR] Compartir tipos/schemas entre api/ y web/.
+  [DECIDIR] Convivencia con el ASP durante la migración (login compartido o no).
+  [DECIDIR] Azure: servicio para la API, hosting del web, dominio y CI/CD.
+  [DECIDIR] Base de datos en la nube (migrar SQL Server o conexión privada).
+  [DECIDIR] Componentes COM de la carpeta DLL.
+
+- Despliegue en Azure
+  [TÉCNICO] Recurso privado (file share) para CERTIFICADOS_DIR e IMPRESOS_DIR, Key Vault, infraestructura como
+            código y aplicar en la nube los scripts db/scripts 001 a 051.
+  [TÉCNICO] Rotar la clave de BD que aparece en general.asp antes de publicar.
+
+- Dudas abiertas de MIGRACION.md §5
+  [DECIDIR] Restricción por red en login.asp (comentada): ¿sigue vigente?
+  [DECIDIR] 90 de 181 funciones de odbc.asp concatenan texto (incluido spLogin): corregir la cifra en CLAUDE.md §3.
+  [DECIDIR] spInsertValorCombo definida dos veces: ¿cuál es la correcta?
+  [DECIDIR] ajaxInsertValorCombo.asp: qué catálogos se pueden ampliar desde la pantalla (lista blanca).
+  [DECIDIR] spDeleteMeraTenencia llama a spDeleteTransferencia y spCargaPrettAvaluo a spCargaBancoPrimeraInscripcion:
+            ¿intencional?
+  [DECIDIR] 13 funciones de odbc.asp que ninguna página llama: ¿se descartan?
+  [DECIDIR] 48 páginas del ASP se abren sin sesión: confirmar que no hay acceso externo antes de exigir sesión en todo.
+  [DECIDIR] pdfReader.asp, pdf.asp, exportaexcel.asp, EtiquetasExcel2.asp: ¿siguen en uso o son pruebas?
+  [DECIDIR] lstAjusteCaja.asp (copia vieja de Flujo de caja, sin enlaces): no se migra salvo que lo pidas.

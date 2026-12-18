@@ -1,0 +1,183 @@
+/* Printed forms: text placed over the official form with the positions and letters of the ASP. */
+.pagina {
+  background: #ffffff;
+  color: #000000;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #cfd6df;
+  background: #eef1f5;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+}
+
+.barra h1 {
+  margin: 0 auto 0 0;
+  font-size: 15px;
+}
+
+.hoja {
+  position: relative;
+  width: 794px;
+}
+
+.fondo {
+  display: block;
+  width: 794px;
+}
+
+.dato {
+  position: absolute;
+  margin: 0;
+}
+
+/* cssImprimir */
+.solicitud {
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+/* cssTGR23, inside <pre> in the ASP */
+.tgr23 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: pre;
+  text-transform: uppercase;
+}
+
+/* cssBancoAlzamiento */
+.alzamiento {
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.chico {
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.observacion {
+  top: 1105px;
+  left: 20px;
+  width: 680px;
+  white-space: pre-wrap;
+}
+
+.observacion textarea {
+  width: 100%;
+  font: inherit;
+}
+
+.textoObservacion {
+  display: none;
+}
+
+.mensaje {
+  margin: 24px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+}
+
+/* printSolicitudMeraTenencia.asp: cssMeraTenenciaPrint (Arial 12 px), values underlined in grey. */
+.meraTenencia {
+  width: 794px;
+  padding: 16px 24px;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
+
+.mtTitulo {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.mtSubtitulo {
+  margin: 8px 0 12px;
+  font-size: 12px;
+  font-weight: normal;
+  text-decoration: underline;
+}
+
+.mtSeccion {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 0;
+  border-top: 1px solid #000000;
+}
+
+.mtSeccion:first-of-type {
+  border-top: 0;
+}
+
+.mtLateral {
+  padding-left: 16px;
+  border-left: 1px solid #000000;
+}
+
+.mtDatos {
+  margin: 0;
+}
+
+.mtDatos div {
+  display: flex;
+}
+
+.mtDatos dt {
+  width: 140px;
+  flex: none;
+}
+
+.mtDatos dd {
+  margin: 0;
+  min-width: 120px;
+  border-bottom: 1px solid #c0c0c0;
+  font-weight: bold;
+}
+
+.mtObservaciones {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #000000;
+}
+
+.mtObservaciones label {
+  width: 140px;
+  flex: none;
+}
+
+.mtObservaciones textarea {
+  flex: 1;
+  font: inherit;
+}
+
+.mtBotones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 15px;
+}
+
+@media print {
+  .barra,
+  .mtBotones,
+  .mtObservaciones textarea,
+  .observacion textarea {
+    display: none;
+  }
+
+  .textoObservacion {
+    display: block;
+  }
+}

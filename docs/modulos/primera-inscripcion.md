@@ -29,7 +29,9 @@ ASP: `frmPrimeraInscripcion.asp` (y `ajaxExistePPU.asp`) · API: `GET /api/prime
 | PDF (`P<ppu>.pdf`, luego `<ppu>.pdf`), PDF TAG (`P<Nro.Operación>.pdf`), PDF Entrega (`<Código Despacho Correo>.pdf`) | `GET /:id/archivos` y `CampoPdf` | Los mismos nombres; el nombre solo si el archivo existe, como el ASP | Abrir en otra pestaña con sesión y URL firmada (2026-12-17, [archivos.md](archivos.md)); solo con el registro guardado (no con los datos traídos de otro producto). Subir el PDF sigue pendiente (cargas) |
 | PDF Entrega de los bloques de despacho | Solo el nombre guardado, de solo lectura | — | El "..." de cada bloque abría el PDF Entrega general (error del ASP): no se migra |
 | Fila oculta "Codigo Cliente" | No se muestra | Se conserva al guardar | — |
-| Impr.Solicitud, Cert.L., Cert.Copec, Aut.TAG, Registro Civil, SII, Monito, F88 web, subir PDF, "?" de las listas, "Volver" | No se migran | — | Impresiones y sitios externos en su fase; listas en otro módulo |
+| Cert.L., Cert.Copec, Aut.TAG | `BotonesCertificados` (con el registro guardado) | Ver [certificados.md](certificados.md) | — |
+| Impr.Solicitud | `BotonesImpresos` (con el registro guardado) | Ver [impresos.md](impresos.md) | — |
+| Registro Civil, SII, Monito, F88 web, subir PDF, "?" de las listas, "Volver" | No se migran | — | Impresiones y sitios externos en su fase; listas en otro módulo |
 | `buscaPar` (`spBuscarParFacturaRut`) | No se migra | — | El SP no existe en la BD |
 
 ## 2. Decisiones y excepciones

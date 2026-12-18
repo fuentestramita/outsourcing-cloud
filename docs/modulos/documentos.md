@@ -25,5 +25,5 @@ Scripts: 014 (`spSelectDocumentos_v2`), 015 (`spAsignaCodigoDespachoCorreo_v2`),
 ## 3. Estado y deuda técnica
 
 - **Probado:** pruebas de API y web; mediciones de solo lectura en la BD local.
-- **Falta validar:** **aplicar 014, 015 y 016** y revisión del usuario (escrituras: guardar, eliminar, asignar ChileExpress).
+- **Falta validar:** 014 a 016 ya aplicados en la BD local (verificado 2026-12-18); falta la revisión del usuario (escrituras: guardar, eliminar, asignar ChileExpress).
 - **Pendiente:** probar la descarga con un archivo real; `spTraeUltimaDireccionCliente` tarda ~3 s.

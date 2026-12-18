@@ -66,6 +66,9 @@ export async function requestVoid(path: string, options: RequestOptions = {}): P
   await send(path, options);
 }
 
+/** Absolute URL of an API resource for attributes the browser loads itself (e.g. <img src>). */
+export const urlApi = (path: string): string => `${API_BASE}${path}`;
+
 const ARCHIVO = /filename="([^"]+)"/;
 
 /**

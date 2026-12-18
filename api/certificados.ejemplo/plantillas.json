@@ -1,0 +1,29 @@
+{
+  "parrafosTag": [
+    "Don Juan Pérez Soto, chileno, cédula nacional de identidad número once millones ..., domiciliado en Calle Ejemplo número cien, Santiago, expone:",
+    "PRIMERO: Que BANCO EJEMPLO es dueño de una {tipoVehiculo}, marca {marca}, modelo {modelo}, año {ano}, inscrito en el Registro Nacional de Vehículos Motorizados bajo el Nº {ppu}. Dicho bien se encuentra dado en arrendamiento con opción de compra {razonSocialCliente} RUT. N° {rutCliente} con domicilio en {domicilioCliente}, comuna de {comunaCliente}.",
+    "SEGUNDO: Que por el presente instrumento BANCO EJEMPLO, debidamente representado, autoriza a {razonSocialCliente} RUT Nº {rutCliente} para solicitar e instalar en el vehículo antes individualizado el sistema TAG.",
+    "TERCERO: La personería de don Juan Pérez Soto consta de la escritura pública de fecha ..."
+  ],
+  "clientes": {
+    "1": { "encabezado": { "texto": "Banco Ejemplo Leasing" } },
+    "2": {
+      "firmas": {
+        "leasing": [
+          {
+            "imagen": "firma-ejemplo.png",
+            "lineas": [
+              { "texto": "JUAN PÉREZ SOTO", "negrita": true },
+              { "texto": "JEFE DE OPERACIONES" },
+              { "texto": "Banco Ejemplo" }
+            ]
+          },
+          { "imagen": "firma-ejemplo.png", "margenSuperior": 52, "lineas": [{ "texto": "ANA ROJAS DÍAZ", "negrita": true }] }
+        ],
+        "copec": [{ "imagen": "firma-ejemplo.png" }],
+        "tag": [{ "imagen": "firma-ejemplo.png" }]
+      }
+    },
+    "4": { "encabezado": { "imagen": "logo-ejemplo.png", "ancho": 245 } }
+  }
+}

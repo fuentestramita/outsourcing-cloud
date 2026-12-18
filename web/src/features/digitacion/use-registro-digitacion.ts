@@ -15,6 +15,7 @@ export type PantallaDigitacion =
   | 'reporteDigitacion'
   | 'reporteValija'
   | 'archivoRegistro'
+  | 'generaDvd'
   | 'cargaBanco'
   | 'reingreso'
   | 'alzamiento'

@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { App, Button, Spin } from 'antd';
+import { BotonesImpresos } from '../impresos/BotonesImpresos';
 import { useEffect, useId } from 'react';
 import { useForm, useWatch, type Control } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -432,6 +433,9 @@ function Formulario({
         <Button icon={<PlusOutlined />} onClick={nuevo}>
           Nuevo
         </Button>
+      )}
+      {reingreso?.id != null && (
+        <BotonesImpresos producto="reingresoMeraTenencia" maestroId={reingreso.id} />
       )}
       {puedeEliminar && (
         <Button danger icon={<DeleteOutlined />} onClick={confirmarEliminar}>

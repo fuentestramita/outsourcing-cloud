@@ -22,7 +22,25 @@ export interface ArchivosClient {
   existen(archivos: ArchivoRef[]): Promise<Set<string>>;
   /** Download token for one file, valid `segundos`; null when the file does not exist. */
   enlace(archivo: ArchivoRef, segundos: number): Promise<string | null>;
+  /**
+   * Download token for a ZIP of files of one folder (`nombres` already checked with `existen`),
+   * valid `segundos`; the browser posts it to api-file (POST zip).
+   */
+  enlaceZip(lote: LoteZip, segundos: number): Promise<string>;
 }
+
+export interface LoteZip {
+  carpeta: string;
+  nombres: string[];
+  /** Name of the downloaded file: letters, digits, "_" and "-", ending in ".zip". */
+  nombreZip: string;
+}
+
+/** Most files per ZIP; api-file accepts up to 5000. */
+export const MAXIMO_ARCHIVOS_ZIP = 5000;
+
+export const nombreZipValido = (nombre: string): boolean =>
+  /^[A-Za-z0-9_-]{1,100}\.zip$/.test(nombre);
 
 export type FileApiConfig = Pick<Env, 'FILE_API_URL' | 'FILE_API_KEY' | 'FILE_API_TIMEOUT_MS'>;
 
@@ -60,6 +78,8 @@ const existenSchema = z.object({
 });
 
 const enlaceSchema = z.object({ Token: z.string().min(1).max(4096) });
+
+const enlaceZipSchema = z.object({ Token: z.string().min(1).max(200_000) });
 
 export class FileApiError extends AppError {
   constructor() {
@@ -152,6 +172,24 @@ export function createArchivosClient(
         true,
       );
       return data?.Token ?? null;
+    },
+
+    async enlaceZip({ carpeta, nombres, nombreZip }, segundos) {
+      if (
+        nombres.length === 0 ||
+        nombres.length > MAXIMO_ARCHIVOS_ZIP ||
+        !nombreZipValido(nombreZip) ||
+        !nombres.every((nombre) => esArchivoValido({ carpeta, nombre }))
+      ) {
+        throw new AppError('Los archivos pedidos no son válidos.', 400, 'INVALID_FILES');
+      }
+      const data = await post(
+        'enlace-zip',
+        { Carpeta: carpeta, Nombres: nombres, NombreZip: nombreZip, Segundos: segundos },
+        enlaceZipSchema,
+      );
+      if (!data) throw new FileApiError();
+      return data.Token;
     },
   };
 }

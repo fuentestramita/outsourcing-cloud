@@ -4,9 +4,14 @@ import { z } from 'zod';
 import type { Env } from '../../config/env.js';
 import type { Session } from '../auth/session.js';
 import { hasPermission, PERMISSIONS, type Permission } from '../permissions/permissions.js';
-import { ForbiddenError, NotFoundError } from '../../shared/errors.js';
+import { AppError, ForbiddenError, NotFoundError } from '../../shared/errors.js';
 import type { Logger } from '../../shared/logger.js';
-import { claveArchivo, type ArchivoRef, type ArchivosClient } from './archivos.client.js';
+import {
+  claveArchivo,
+  MAXIMO_ARCHIVOS_ZIP,
+  type ArchivoRef,
+  type ArchivosClient,
+} from './archivos.client.js';
 
 /**
  * PDF links of the screens.
@@ -46,9 +51,19 @@ export interface ArchivosService {
     contexto: ContextoEnlace,
     solicitudes: SolicitudEnlace[],
   ): Promise<(EnlaceArchivo | null)[]>;
-  /** The signed URL of api-file for a reference, after checking it against the session. */
   /** Where and with what the browser downloads a file, after checking the reference against the session. */
   descarga(ref: string, session: Session): Promise<Descarga>;
+  /**
+   * A ZIP of the files of one folder that exist, among `nombres` (Genera DVD). The caller has
+   * already checked session, permission and client. Without any file, `descarga` is null.
+   */
+  lote(carpeta: string, nombres: string[], nombreZip: string): Promise<Lote>;
+}
+
+export interface Lote {
+  /** Files that go in the ZIP. */
+  archivos: number;
+  descarga: Descarga | null;
 }
 
 /** The browser posts `token` (form field "t") to `url` in a new tab: nothing goes in the URL. */
@@ -148,6 +163,30 @@ export function createArchivosService(
       );
       if (!token) throw new NotFoundError('El archivo ya no existe. Vuelva a buscar.');
       return { url: `${env.FILE_API_URL}/pdf`, token };
+    },
+
+    async lote(carpeta, nombres, nombreZip) {
+      const existen = await client.existen(nombres.map((nombre) => ({ carpeta, nombre })));
+      const vistos = new Set<string>();
+      const incluidos = nombres.filter((nombre) => {
+        const clave = claveArchivo({ carpeta, nombre });
+        if (!existen.has(clave) || vistos.has(clave)) return false;
+        vistos.add(clave);
+        return true;
+      });
+      if (incluidos.length === 0) return { archivos: 0, descarga: null };
+      if (incluidos.length > MAXIMO_ARCHIVOS_ZIP) {
+        throw new AppError(
+          `Son ${String(incluidos.length)} archivos y el máximo por descarga es ${String(MAXIMO_ARCHIVOS_ZIP)}. Acote la búsqueda con los correlativos.`,
+          400,
+          'TOO_MANY_FILES',
+        );
+      }
+      const token = await client.enlaceZip(
+        { carpeta, nombres: incluidos, nombreZip },
+        env.FILE_URL_TTL_SECONDS,
+      );
+      return { archivos: incluidos.length, descarga: { url: `${env.FILE_API_URL}/zip`, token } };
     },
   };
 }

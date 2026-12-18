@@ -145,6 +145,8 @@ describe('TransferenciaPage', () => {
       await screen.findByRole('heading', { name: 'Transferencia a Banco' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Nro.Operación')).toHaveValue('OP1');
+    expect(screen.getAllByRole('button', { name: /^Cert\.Copec/ })).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /^Aut\.TAG/ })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Estado Alzamiento')).toHaveValue('EN PROCESO');
     await waitFor(() => {
       expect(screen.getByLabelText('PDF Entrega')).toHaveValue('COD1.pdf');
@@ -186,6 +188,7 @@ describe('TransferenciaPage', () => {
     ).not.toHaveLength(0);
     expect(screen.getByLabelText('Color')).toHaveValue('ROJO');
     expect(screen.queryByRole('button', { name: /Eliminar/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Cert\.L\./ })).not.toBeInTheDocument();
 
     await user.keyboard('{Control>}g{/Control}');
     await waitFor(() => {

@@ -10,7 +10,10 @@ export const enlaceArchivoSchema = z.object({ nombre: z.string(), ref: z.string(
 
 export type EnlaceArchivo = z.infer<typeof enlaceArchivoSchema>;
 
-const descargaSchema = z.object({ url: z.url(), token: z.string().min(1) });
+/** Where and with what token the browser downloads from the file server. */
+export const descargaSchema = z.object({ url: z.url(), token: z.string().min(1) });
+
+export type Descarga = z.infer<typeof descargaSchema>;
 
 /**
  * Opens a PDF in a new tab. The tab is opened at once, inside the click, so the browser does not
@@ -18,21 +21,35 @@ const descargaSchema = z.object({ url: z.url(), token: z.string().min(1) });
  * the file goes in a URL.
  */
 export async function abrirArchivo(ref: string): Promise<void> {
-  const ventana = `pdf-${crypto.randomUUID()}`;
+  await descargarEnPestana('del PDF', async () => ({
+    descarga: await request('/archivos/abrir', descargaSchema, { method: 'POST', body: { ref } }),
+  }));
+}
+
+/**
+ * Same as `abrirArchivo` for any download of the file server: `pedir` asks the API for the token
+ * and answers it with the rest of its result (`descarga` null: nothing to download, the tab is
+ * closed). Must be called inside the click.
+ */
+export async function descargarEnPestana<T extends { descarga: Descarga | null }>(
+  que: string,
+  pedir: () => Promise<T>,
+): Promise<T> {
+  const ventana = `archivo-${crypto.randomUUID()}`;
   const destino = window.open('about:blank', ventana);
   if (!destino) {
     throw new Error(
-      'El navegador bloqueó la pestaña del PDF. Permita las ventanas emergentes de este sitio.',
+      `El navegador bloqueó la pestaña ${que}. Permita las ventanas emergentes de este sitio.`,
     );
   }
-  // The PDF page cannot reach this one.
+  // The file page cannot reach this one.
   destino.opener = null;
   try {
-    const { url, token } = await request('/archivos/abrir', descargaSchema, {
-      method: 'POST',
-      body: { ref },
-    });
-    enviarToken(url, token, ventana);
+    const resultado = await pedir();
+    const { descarga } = resultado;
+    if (descarga) enviarToken(descarga.url, descarga.token, ventana);
+    else destino.close();
+    return resultado;
   } catch (error) {
     destino.close();
     throw error;
