@@ -2,6 +2,7 @@ import sql from 'mssql';
 import { z } from 'zod';
 import { execProc, type ProcExecutor } from '../../db/exec-proc.js';
 import { parseRow } from '../../db/row.js';
+import type { TipoTransferencia } from './transferencia.config.js';
 
 const PROC = {
   datos: 'spTraeDatosTransferencia_v2',
@@ -148,6 +149,7 @@ export type TransferenciaRow = z.infer<typeof filaTransferencia>;
 export interface GuardarTransferencia {
   /** -1 = new. */
   id: number;
+  tipo: TipoTransferencia['codigo'];
   clienteId: number;
   ppu: string;
   nroOperacion: string | null;
@@ -280,7 +282,11 @@ export interface TransferenciaRepository {
    * The Transferencia of the client with that plate or, without one, the data of its Primera
    * Inscripción (DesdePrimeraInscripcion, MaestroID -1).
    */
-  datos(clienteId: number, ppu: string): Promise<TransferenciaRow | null>;
+  datos(
+    clienteId: number,
+    ppu: string,
+    tipo: TipoTransferencia['codigo'],
+  ): Promise<TransferenciaRow | null>;
   /** Returns the Status of the procedure: the ID saved, -100 (plate taken) or another code. */
   guardar(datos: GuardarTransferencia): Promise<number>;
   existeAlzamiento(clienteId: number, ppu: string): Promise<boolean>;
@@ -296,10 +302,11 @@ const filaTipoVehiculo = z.object({
 
 export function createTransferenciaRepository(db: ProcExecutor): TransferenciaRepository {
   return {
-    async datos(clienteId, ppu) {
+    async datos(clienteId, ppu, tipo) {
       const { rows } = await execProc<unknown>(db, PROC.datos, {
         ClienteID: { type: ID, value: clienteId },
         PPU: { type: sql.VarChar(8), value: ppu },
+        TipoSolicitudID: { type: sql.VarChar(1), value: tipo },
       });
       // As the ASP, the first row (the procedure orders them by MaestroID).
       const fila = rows[0];
@@ -315,7 +322,7 @@ export function createTransferenciaRepository(db: ProcExecutor): TransferenciaRe
           MaestroID: { type: ID, value: d.id },
           PPU: { type: sql.VarChar(8), value: d.ppu },
           NroOperacion: { type: sql.VarChar(15), value: d.nroOperacion },
-          TipoSolicitudID: { type: sql.VarChar(1), value: 'T' },
+          TipoSolicitudID: { type: sql.VarChar(1), value: d.tipo },
           NroSolicitudRNVM: { type: ID, value: d.nroSolicitudRnvm },
           FechaIngresoRNVM: { type: sql.VarChar(10), value: d.fechaIngresoRnvm },
           EstadoRNVMID: { type: ID, value: d.estadoId },

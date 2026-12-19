@@ -86,11 +86,13 @@ en BD) ya no hace falta: Procedimientos no se migra (decisión del usuario, 2026
 | `primeraInscripcion.ver` | ✔ | ✔ | ✔ | | `GET /api/impresos/solicitudPrimeraInscripcion/:maestroId` (Impr.Solicitud; los de Transferencia, `GET /api/impresos/:documento/:maestroId` con `solicitudTransferencia`, `tgr23` o `solicitudAlzamiento`, piden `transferencia.ver`; los fondos `GET /api/impresos/fondos/:nombre` solo piden sesión y cliente activo), `POST /api/certificados/primeraInscripcion/:tipo` (Cert.L., Cert.Copec, Aut.TAG; también `transferencia.ver` para los de Transferencia; las imágenes `GET /api/certificados/imagenes/:nombre` solo piden sesión y cliente activo), `GET /api/primera-inscripcion/catalogos`, `GET /api/primera-inscripcion/nueva`, `GET /api/primera-inscripcion/buscar`, `GET /api/primera-inscripcion/modelos/:marcaId`, `GET /api/primera-inscripcion/cit/:codigo`, `GET /api/primera-inscripcion/cliente-rut/:rut`, `GET /api/primera-inscripcion/:id` (Formulario Primera Inscripción; exige cliente activo salvo las listas, modelos, CIT y RUT) |
 | `primeraInscripcion.editar` | ✔ | ✔ | ✔ | | `POST /api/primera-inscripcion`, `PUT /api/primera-inscripcion/:id` |
 | `primeraInscripcion.eliminar` | ✔ | ✔ | ✔ | | `DELETE /api/primera-inscripcion/:id` |
-| `transferencia.ver` | ✔ | ✔ | ✔ | | `GET /api/transferencia/catalogos`, `GET /api/transferencia/formulario-nuevo`, `GET /api/transferencia/modelos/:marcaId`, `GET /api/transferencia/direccion/:rut`, `GET /api/transferencia/:ppu` (Formulario Transferencia; exige cliente activo salvo las listas, los modelos y la dirección por RUT) |
-| `transferencia.editar` | ✔ | ✔ | ✔ | | `POST /api/transferencia`, `PUT /api/transferencia/:ppu` (con la casilla Alzamiento crea también el Alzamiento de la placa) |
-| `transferencia.eliminar` | ✔ | ✔ | ✔ | | `DELETE /api/transferencia/:ppu` |
+| `transferencia.ver` | ✔ | ✔ | ✔ | | `GET /api/transferencia/catalogos`, `GET /api/transferencia/formulario-nuevo`, `GET /api/transferencia/modelos/:marcaId`, `GET /api/transferencia/direccion/:rut`, `GET /api/transferencia/:ppu` y las mismas rutas en `/api/transferencia-banco` (Formulario Transferencia y Transferencia a Banco; exige cliente activo salvo las listas, los modelos y la dirección por RUT) |
+| `transferencia.editar` | ✔ | ✔ | ✔ | | `POST /api/transferencia`, `PUT /api/transferencia/:ppu` y las mismas en `/api/transferencia-banco` (con la casilla Alzamiento crea también el Alzamiento de la placa) |
+| `transferencia.eliminar` | ✔ | ✔ | ✔ | | `DELETE /api/transferencia/:ppu`, `DELETE /api/transferencia-banco/:ppu` |
 | `entregas.ver` | ✔ | ✔ | ✔ | | `GET /api/entregas/:producto`, `GET /api/entregas/:producto/:ano/:correlativo` (menú ENTREGAS y hoja impresa; exige cliente activo) |
 | `entregas.entregar` | ✔ | ✔ | ✔ | | `POST /api/entregas/:producto` (marca las filas como entregadas; exige también `entregas.ver`) |
+
+`POST /api/listas/:lista` (agregar un ítem a una lista de los formularios) no tiene permiso propio: basta el `editar` de alguno de los formularios que muestran esa lista (`api/src/modules/listas/listas.config.ts`).
 
 Un perfil que la API no conoce **no puede iniciar sesión** (mismo mensaje genérico que una clave
 incorrecta). Se agregan permisos a medida que se migra cada módulo, siguiendo la tabla del §1.

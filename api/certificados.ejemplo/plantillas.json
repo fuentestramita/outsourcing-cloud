@@ -18,7 +18,11 @@
               { "texto": "Banco Ejemplo" }
             ]
           },
-          { "imagen": "firma-ejemplo.png", "margenSuperior": 52, "lineas": [{ "texto": "ANA ROJAS DÍAZ", "negrita": true }] }
+          {
+            "imagen": "firma-ejemplo.png",
+            "margenSuperior": 52,
+            "lineas": [{ "texto": "ANA ROJAS DÍAZ", "negrita": true }]
+          }
         ],
         "copec": [{ "imagen": "firma-ejemplo.png" }],
         "tag": [{ "imagen": "firma-ejemplo.png" }]

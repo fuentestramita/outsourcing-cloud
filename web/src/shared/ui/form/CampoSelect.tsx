@@ -1,8 +1,9 @@
 import { Input, Select } from 'antd';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
 import { Campo } from './Campo';
 import styles from './form-read-only.module.css';
+import formStyles from './form.module.css';
 
 export interface Opcion<V extends string | number> {
   value: V;
@@ -21,6 +22,8 @@ interface CampoSelectProps<T extends FieldValues, V extends string | number> {
   searchable?: boolean;
   /** Shows the chosen option as read-only text (a list cannot be read-only). */
   readOnly?: boolean;
+  /** Button shown next to the list (not when read-only). */
+  accion?: ReactNode;
 }
 
 /** Dropdown list connected to React Hook Form. */
@@ -34,6 +37,7 @@ export function CampoSelect<T extends FieldValues, V extends string | number>({
   loading,
   searchable = false,
   readOnly = false,
+  accion,
 }: CampoSelectProps<T, V>) {
   const id = `${useId()}-${name}`;
 
@@ -59,18 +63,21 @@ export function CampoSelect<T extends FieldValues, V extends string | number>({
                 value={options.find((o) => o.value === field.value)?.label ?? ''}
               />
             ) : (
-              <Select<V>
-                {...aria}
-                ref={field.ref}
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                options={options}
-                loading={loading}
-                showSearch={searchable ? { optionFilterProp: 'label' } : false}
-                status={fieldState.error ? 'error' : undefined}
-                style={{ width: '100%' }}
-              />
+              <div className={formStyles.conAccion}>
+                <Select<V>
+                  {...aria}
+                  ref={field.ref}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  options={options}
+                  loading={loading}
+                  showSearch={searchable ? { optionFilterProp: 'label' } : false}
+                  status={fieldState.error ? 'error' : undefined}
+                  style={{ flex: 1, minWidth: 0 }}
+                />
+                {accion}
+              </div>
             )
           }
         </Campo>

@@ -23,6 +23,7 @@ export type PantallaDigitacion =
   | 'meraTenencia'
   | 'primeraInscripcion'
   | 'transferencia'
+  | 'transferenciaBanco'
   | 'entregaPrimeraInscripcion'
   | 'entregaTransferencia'
   | 'entregaTransferenciaBanco'

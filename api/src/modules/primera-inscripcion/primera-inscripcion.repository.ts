@@ -16,7 +16,7 @@ const PROC = {
   marcas: 'spListaMarca',
   modelos: 'spListaModelosPorMarca',
   cit: 'spBuscaCodigoCIT',
-  direccion: 'spTraeUltimaDireccionCliente',
+  direccion: 'spTraeUltimaDireccionCliente_v2',
   persona: 'spSelDatosPersona',
 } as const;
 

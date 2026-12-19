@@ -26,4 +26,4 @@ Scripts: 014 (`spSelectDocumentos_v2`), 015 (`spAsignaCodigoDespachoCorreo_v2`),
 
 - **Probado:** pruebas de API y web; mediciones de solo lectura en la BD local.
 - **Falta validar:** 014 a 016 ya aplicados en la BD local (verificado 2026-12-18); falta la revisión del usuario (escrituras: guardar, eliminar, asignar ChileExpress).
-- **Pendiente:** probar la descarga con un archivo real; `spTraeUltimaDireccionCliente` tarda ~3 s.
+- **Pendiente:** probar la descarga con un archivo real; la búsqueda de dirección por RUT usa ahora `spTraeUltimaDireccionCliente_v2` (`db/scripts/055`, 2026-12-18): mismos datos que el original en 51 RUT de la BD local, y 121 ms de promedio en vez de 585.

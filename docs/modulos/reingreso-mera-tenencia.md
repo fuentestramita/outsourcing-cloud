@@ -18,7 +18,7 @@ ASP: `frmReingresoMeraTenencia.asp` (y `ajaxExistePPU.asp` para el aviso de PPU 
 | Campos que el ASP no muestra: nombre del mero tenedor, Reenviar Limbo | Se conservan al guardar | — | El ASP los enviaba vacíos y los borraba en cada guardado (igual que Reingreso con Oficina Rechazo y Reenviar Limbo) |
 | "Guardar": `spInsertReingresoMeraTenencia` | `POST` (nuevo) o `PUT /:ppu` | El SP no cambia. Las listas sin elegir van como -1; Lugar Documento vacío va como NULL, como en el ASP | — |
 | "Eliminar": `spDeleteTransferencia` | Pide confirmación y llama a `DELETE /:ppu` | El SP filtra por cliente | — |
-| Botones "?" de las listas (agregar un ítem: `openWinFormNewItemCombo`) | No se migran | — | La mantención de esas listas queda para otro módulo |
+| Botones "?" de las listas (agregar un ítem: `openWinFormNewItemCombo`) | Botón "+" (2026-12-18) | — | Ver [listas.md](listas.md) |
 | "Imprimir Solicitud" (`printSolicitudMeraTenencia.asp`) | `BotonesImpresos` (con el registro guardado) | Ver [impresos.md](impresos.md) | — |
 | Subir PDF | No se migra | — | Ya no se suben PDF desde los formularios (decisión del usuario, 2026-12-18) |
 | "..." abrir PDF; `FileExists` de `D<ppu>.pdf` y luego `<ppu>.pdf` | `GET /:ppu/archivos` y `CampoPdf` "Pdf" | El nombre solo si el archivo existe, con los mismos dos nombres en orden | Abrir en otra pestaña con sesión y URL firmada (2026-12-17, [archivos.md](archivos.md)); solo con el registro guardado (no con los datos traídos de otro producto). Subir el PDF sigue pendiente (cargas) |

@@ -23,8 +23,8 @@ Leyenda:
   pagEntregaP.asp, printConDiv.asp, printSinDiv.asp, vwLEntregaAWord.asp)
   [DECIDIR] Propuesto no migrarlas: ninguna página, menú ni .js las abre. Falta tu confirmación.
 
-- frmTransferenciaBanco.asp
-  [DECIDIR] No se migró: solo la enlazan home.asp y lstProductos.asp. Confirmar si se usa.
+- pdfReader.asp, pdf.asp, exportaexcel.asp y EtiquetasExcel2.asp
+  Descartadas por ahora (decisión tuya, 18/12/2026). No hay nada que hacer salvo que las pidas.
 
 
 ======================================================================
@@ -52,7 +52,6 @@ Leyenda:
 
 - Documentos
   [PROBAR] Guardar, eliminar y asignar ChileExpress (scripts 014 a 016 ya aplicados en la BD local).
-  [TÉCNICO] spTraeUltimaDireccionCliente tarda ~3 s.
 
 - Control de pagos
   [PROBAR] Asignar reembolsos y cobros (scripts 017 a 021 ya aplicados en la BD local).
@@ -81,7 +80,8 @@ Leyenda:
   [TÉCNICO] Evaluar un índice si la búsqueda por N° de operación se pone lenta (sin pedido por ahora).
 
 - Avalúo fiscal
-  [TÉCNICO] Revisar los avisos de exceljs al actualizar dependencias.
+  [TÉCNICO] npm audit: 5 avisos moderados, todos por exceljs (usa una versión antigua de glob). Sin arreglo publicado
+            salvo bajar exceljs a 0.3.0, que no sirve. Revisar al actualizar dependencias.
 
 - PDF Entrega
   [PROBAR] Revisión y prueba con un archivo real.
@@ -129,6 +129,14 @@ Leyenda:
   [PROBAR] Crear, modificar y eliminar (incluye el Alzamiento automático).
   [PROBAR] Imprimir Solicitud, Imprimir TGR23, Impr.Sol.Alzamiento, Cert.L. y Cert.Copec.
 
+- Transferencia a Banco (frmTransferenciaBanco.asp)
+  [PROBAR] Crear, modificar y eliminar (escribe trámites "B"; la copia local no tiene ninguno). Incluye el Alzamiento
+           automático y las tres impresiones.
+  [DECIDIR] Valor Tramita inicial 0,7 (clientes 2 y 5): no está en la lista de montos y la pantalla queda en 0, como el
+            ASP. ¿Agregar 0,7 a la lista o proponer otro valor?
+  [DECIDIR] Si el cliente ya tiene una Transferencia "T" de la patente, no se puede crear la "B": el SP de guardar
+            convertiría la "T" en "B". Si las dos deben convivir, hace falta un SP _v2 para guardar.
+
 - Alzamiento
   [PROBAR] Crear, modificar y eliminar.
   [PROBAR] "Imprimir Solicitud" (nuevo, printAlzamiento.asp).
@@ -145,6 +153,10 @@ Leyenda:
            eliminar, "Crear Mera Tenencias" y "Copiar a Reingreso MT".
   [PROBAR] "Imprimir Solicitud" (nuevo, printSolicitudMeraTenencia.asp).
 
+- Agregar a las listas (nuevo: botón "+", el "?" del ASP)
+  [PROBAR] Agregar un ítem en cada formulario (marca, modelo, notario, un monto). Ojo: las listas se comparten con
+           el ASP y no hay pantalla para borrar.
+
 --- IMPRESOS Y CERTIFICADOS ---
 
 - Certificados Leasing, Copec y TAG
@@ -153,8 +165,7 @@ Leyenda:
 
 - Formularios impresos (Solicitudes, TGR23, Alzamiento, Mera Tenencia)
   [PROBAR] Imprimir cada uno sobre el papel real y comparar con el ASP (márgenes del navegador).
-  [DECIDIR] Montos fijos "27.540" (Solicitud de Transferencia) y "4.300.-" (Alzamiento): ¿siguen vigentes o deben
-            salir de la configuración?
+  Los montos fijos "27.540" (Solicitud de Transferencia) y "4.300.-" (Alzamiento) siguen vigentes (18/12/2026).
 
 
 ======================================================================
@@ -165,8 +176,11 @@ Leyenda:
   [TÉCNICO] Publicar api-file v2 y probar la descarga con archivos reales en todos los módulos con PDF.
 
 - Git
-  [TÉCNICO] El commit 64208ff (certificados, impresos y Genera DVD) está en develop local, sin push. Word e Imprimir de
-            Reporte de Entregas está sin commit.
+  [TÉCNICO] develop está en GitHub al día (18/12/2026). Falta llevar develop a main.
+
+- Pruebas de la API en Windows
+  [TÉCNICO] A veces se cae un proceso de pruebas (0xC0000409, caída nativa de Node; ninguna prueba falla): 2 de 15
+            corridas. Se repite la corrida. Probar con otra versión de Node 24; falta ver si ocurre en el CI (Linux).
 
 - Decisiones pendientes de CLAUDE.md §9
   [DECIDIR] Claves con hash y SP nuevos (coordinado con la Extranet).
@@ -179,17 +193,12 @@ Leyenda:
 
 - Despliegue en Azure
   [TÉCNICO] Recurso privado (file share) para CERTIFICADOS_DIR e IMPRESOS_DIR, Key Vault, infraestructura como
-            código y aplicar en la nube los scripts db/scripts 001 a 053.
+            código y aplicar en la nube los scripts db/scripts 001 a 056.
   [TÉCNICO] Rotar la clave de BD que aparece en general.asp antes de publicar.
 
 - Dudas abiertas de MIGRACION.md §5
-  [DECIDIR] Restricción por red en login.asp (comentada): ¿sigue vigente?
+  [DECIDIR] Restricción por red en login.asp: está comentada, hoy no actúa. ¿Se necesita en el sistema nuevo?
   [DECIDIR] 90 de 181 funciones de odbc.asp concatenan texto (incluido spLogin): corregir la cifra en CLAUDE.md §3.
-  [DECIDIR] spInsertValorCombo definida dos veces: ¿cuál es la correcta?
-  [DECIDIR] ajaxInsertValorCombo.asp: qué catálogos se pueden ampliar desde la pantalla (lista blanca).
-  [DECIDIR] spDeleteMeraTenencia llama a spDeleteTransferencia y spCargaPrettAvaluo a spCargaBancoPrimeraInscripcion:
-            ¿intencional?
   [DECIDIR] 13 funciones de odbc.asp que ninguna página llama: ¿se descartan?
   [DECIDIR] 48 páginas del ASP se abren sin sesión: confirmar que no hay acceso externo antes de exigir sesión en todo.
-  [DECIDIR] pdfReader.asp, pdf.asp, exportaexcel.asp, EtiquetasExcel2.asp: ¿siguen en uso o son pruebas?
   [DECIDIR] lstAjusteCaja.asp (copia vieja de Flujo de caja, sin enlaces): no se migra salvo que lo pidas.

@@ -193,6 +193,7 @@ describe('rutaFormularioProducto', () => {
   it('opens each record as its form searches it', () => {
     expect(ruta('P')).toBe('/primera-inscripcion?id=9');
     expect(ruta('T')).toBe('/transferencia?ppu=BCDF12&registro=9');
+    expect(ruta('B')).toBe('/transferencia-banco?ppu=BCDF12&registro=9');
     expect(ruta('D')).toBe('/reingreso-mera-tenencia?ppu=BCDF12&registro=9');
     // As the ASP, by ID even without a plate.
     expect(ruta('M', '')).toBe('/mera-tenencia?id=9');

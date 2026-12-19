@@ -41,6 +41,11 @@ export const mainMenu: MenuGrupo[] = [
         permiso: 'primeraInscripcion.ver',
       },
       { label: 'Transferencia', path: '/transferencia', permiso: 'transferencia.ver' },
+      {
+        label: 'Transferencia a Banco',
+        path: '/transferencia-banco',
+        permiso: 'transferencia.ver',
+      },
       { label: 'Mera Tenencia', path: '/mera-tenencia', permiso: 'meraTenencia.ver' },
       { label: 'Reingreso', path: '/reingreso', permiso: 'reingreso.ver' },
       { label: 'Alzamiento', path: '/alzamiento', permiso: 'alzamiento.ver' },

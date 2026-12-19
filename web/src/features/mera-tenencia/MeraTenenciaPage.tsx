@@ -35,6 +35,7 @@ import {
   type Opcion,
   useEnterAsTab,
 } from '../../shared/ui/form';
+import { CampoLista } from '../formulario-producto/CampoLista';
 import { BarraAcciones, EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
 import { useStatus } from '../../shared/ui/status/use-status';
 import { useSesionActiva } from '../auth/sesion-context';
@@ -934,7 +935,8 @@ function Formulario({
                 help="Vacío: los datos del cliente"
                 {...editable}
               />
-              <CampoSelect
+              <CampoLista
+                lista="ciudades"
                 control={control}
                 name="lugarDocumentoId"
                 label="Lugar Documento"
@@ -942,7 +944,8 @@ function Formulario({
                 searchable
                 {...editable}
               />
-              <CampoSelect
+              <CampoLista
+                lista="notarios"
                 control={control}
                 name="notarioId"
                 label="Autorizante Documento"
@@ -964,21 +967,24 @@ function Formulario({
                 maxLength={4}
                 {...editable}
               />
-              <CampoSelect
+              <CampoLista
+                lista="valorTramita"
                 control={control}
                 name="valorTramita"
                 label="Valor Tramita"
                 options={montos.tramita}
                 {...editable}
               />
-              <CampoSelect
+              <CampoLista
+                lista="valorNotaria"
                 control={control}
                 name="valorNotaria"
                 label="Valor Notaria"
                 options={montos.notaria}
                 {...editable}
               />
-              <CampoSelect
+              <CampoLista
+                lista="valorAnotacion"
                 control={control}
                 name="valorAnotacion"
                 label="Valor Anotacion"
@@ -988,14 +994,16 @@ function Formulario({
             </GrupoCampos>
 
             <GrupoCampos legend="Datos Mera Tenencia" unaColumna>
-              <CampoSelect
+              <CampoLista
+                lista="titulos"
                 control={control}
                 name="tituloMeraTenenciaId"
                 label="Titulo Mera Tenencia"
                 options={opciones(catalogos.titulos)}
                 {...editable}
               />
-              <CampoSelect
+              <CampoLista
+                lista="calidades"
                 control={control}
                 name="calidadMeroTenedorId"
                 label="Calidad Mero Tenedor"
@@ -1031,7 +1039,8 @@ function Formulario({
                 maxLength={20}
                 {...editable}
               />
-              <CampoSelect
+              <CampoLista
+                lista="tiposDocumento"
                 control={control}
                 name="tipoDocumentoId"
                 label="Tipo Documento"
@@ -1039,7 +1048,8 @@ function Formulario({
                 searchable
                 {...editable}
               />
-              <CampoSelect
+              <CampoLista
+                lista="naturalezas"
                 control={control}
                 name="naturalezaDocumentoId"
                 label="Naturaleza Documento"

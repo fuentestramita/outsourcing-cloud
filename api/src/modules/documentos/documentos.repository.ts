@@ -11,7 +11,7 @@ const PROC = {
   eliminar: 'spDeleteMaestroDocumento',
   despacho: 'spDatosCargaDespacho',
   observaciones: 'sp_selectObservacionesCorreo',
-  direccion: 'spTraeUltimaDireccionCliente',
+  direccion: 'spTraeUltimaDireccionCliente_v2',
 } as const;
 
 const ID = sql.Numeric(18, 0);

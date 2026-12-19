@@ -22,7 +22,8 @@ ASP: `frmTransferencia.asp` · API: `GET /api/transferencia/catalogos`, `GET /ap
 | "Imprimir Solicitud", "Imprimir TGR23", "Impr.Sol.Alzamiento" | `BotonesImpresos` (con el registro guardado) | Ver [impresos.md](impresos.md) | — |
 | PDF ("..." abrir; `T<ppu>.pdf` y luego `<ppu>.pdf`) y PDF Entrega (`<Código Despacho Correo>.pdf`) | `GET /:ppu/archivos` y `CampoPdf` | Los mismos nombres; el nombre solo si el archivo existe (el ASP no comprobaba PDF Entrega y nunca vaciaba PDF) | Abrir en otra pestaña con sesión y URL firmada (2026-12-17, [archivos.md](archivos.md)); solo con el registro guardado (no con los datos traídos de otro producto). Subir el PDF sigue pendiente (cargas) |
 | "?" subir PDF y PDF de los bloques de despacho | Subir no se migra; los PDF de los despachos muestran solo el nombre guardado | — | Ya no se suben PDF desde los formularios (decisión del usuario, 2026-12-18). El "..." de cada despacho abría el PDF Entrega general, no el suyo |
-| Botón "C" (Registro Civil), botones "?" de las listas (`openWinFormNewItemCombo`), "Volver" | No se migran | — | Mismo criterio que los demás formularios de producto |
+| Botones "?" de las listas (`openWinFormNewItemCombo`) | Botón "+" (2026-12-18) | — | Ver [listas.md](listas.md) |
+| Botón "C" (Registro Civil), "Volver" | No se migran | — | Mismo criterio que los demás formularios de producto |
 
 ## 2. Decisiones y excepciones
 

@@ -4,6 +4,7 @@ import type { RouteObject } from 'react-router';
 import { RequireAuth } from '../features/auth/components/RequireAuth';
 import { productosEntrega, rutaEntrega } from '../features/entregas/config';
 import { AppLayout } from './layout/AppLayout';
+import { TRANSFERENCIA, TRANSFERENCIA_BANCO } from '../features/transferencia/tipos';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
 // One lazy chunk per module (CLAUDE.md §7 rule 11).
@@ -241,7 +242,14 @@ export const routes: RouteObject[] = [
       { path: 'reingreso-mera-tenencia', element: <ReingresoMeraTenenciaPage /> },
       { path: 'mera-tenencia', element: <MeraTenenciaPage /> },
       { path: 'primera-inscripcion', element: <PrimeraInscripcionPage /> },
-      { path: 'transferencia', element: <TransferenciaPage /> },
+      {
+        path: 'transferencia',
+        element: <TransferenciaPage key="transferencia" tipo={TRANSFERENCIA} />,
+      },
+      {
+        path: 'transferencia-banco',
+        element: <TransferenciaPage key="transferencia-banco" tipo={TRANSFERENCIA_BANCO} />,
+      },
       // One page per ENTREGAS option; `key` gives each its own state.
       ...productosEntrega.map((producto) => ({
         path: rutaEntrega(producto).slice(1),

@@ -119,7 +119,7 @@ function setup(archivos = fakeArchivos()) {
     spInsertDespacho: () => ({ output: { status: 1 } }),
     spDeletePrimeraInscripcion: () => ({ output: { Status: 200 } }),
     spBuscaCodigoCIT: () => [{ MarcaID: 3, ModeloID: 9, TipoVehiculoID: 1, CARGA: 0, ASIENTOS: 5 }],
-    spTraeUltimaDireccionCliente: () => [
+    spTraeUltimaDireccionCliente_v2: () => [
       {
         RAZONSOCIAL: ' EMPRESA ',
         DIRECCION: 'CALLE 2',

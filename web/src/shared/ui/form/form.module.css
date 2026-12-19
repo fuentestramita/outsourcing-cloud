@@ -114,3 +114,9 @@
 .celdaTextoAncha {
   width: 160px;
 }
+
+/* Control with a button next to it (CampoSelect with `accion`). */
+.conAccion {
+  display: flex;
+  gap: 4px;
+}

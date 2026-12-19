@@ -24,7 +24,7 @@ ASP: `printSolicitud.asp` (botón "Impr.Solicitud" de `frmPrimeraInscripcion.asp
 
 - **Fondos con sesión** (decisión del usuario, 2026-12-18, junto con las firmas de los certificados).
 - **Datos personales fuera del repositorio** (regla de CLAUDE.md §10.1): solicitante y notarios en `IMPRESOS_DIR/impresos.json` (en Azure, un recurso compartido privado). Ejemplo ficticio en `api/impresos.ejemplo/`. Sin carpeta configurada, los impresos responden 503.
-- **Montos fijos "27.540" y "4.300.-"**: se imprimen tal como en el ASP. **Por confirmar** con el usuario si siguen vigentes o deben salir de la BD o de la configuración.
+- **Montos fijos "27.540" y "4.300.-"**: se imprimen tal como en el ASP. Siguen vigentes (decisión del usuario, 2026-12-18).
 - **Notarios del TGR23**: se migran los dos del ASP; siguen en uso (usuario, 2026-12-18).
 - **Solo lectura:** ningún impreso escribe en la BD (no hay correlativo, a diferencia de los certificados).
 

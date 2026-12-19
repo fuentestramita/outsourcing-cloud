@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, sesionDePrueba } from '../../test/fake-api';
@@ -94,6 +94,15 @@ function api() {
       status: 200,
       body: { alzamiento: null, desdeTransferencia: false, productos: [] },
     }),
+    'POST /api/listas/valorNotaria': (body) =>
+      (body as { valor: string }).valor === '4330'
+        ? {
+            status: 409,
+            body: {
+              error: { code: 'VALOR_DUPLICADO', message: 'El valor "4330" ya existe en la lista' },
+            },
+          }
+        : { status: 201, body: { valor: (body as { valor: string }).valor } },
     'POST /api/alzamiento': (body) => ({
       status: 201,
       body: { ...alzamiento, ...(body as object), id: 81, pdf: 'X.pdf', estadoTransferencia: '' },
@@ -107,6 +116,38 @@ const enviado = (calls: { key: string; body: unknown }[], key: string) =>
   calls.find((c) => c.key === key)?.body;
 
 describe('AlzamientoPage', () => {
+  it('adds an amount to its list, chooses it and keeps the rest of the form', async () => {
+    const { calls } = api();
+    const user = userEvent.setup();
+    renderApp('/alzamiento?ppu=BCDF12');
+
+    const comentario = await screen.findByDisplayValue('Nota');
+    await user.type(comentario, ' 2');
+    await user.click(screen.getByRole('button', { name: 'Agregar a Valor Notaria' }));
+    const dialogo = await screen.findByRole('dialog');
+    const texto = within(dialogo).getByLabelText(/Texto/);
+
+    // Already in the list: the message goes under the field and the dialog stays open.
+    await user.type(texto, '4330');
+    await user.keyboard('{Control>}g{/Control}{Enter}');
+    expect(await within(dialogo).findByText(/ya existe/)).toBeInTheDocument();
+
+    await user.clear(texto);
+    await user.type(texto, '5550{Enter}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(enviado(calls, 'PUT /api/alzamiento/BCDF12')).toBeUndefined();
+
+    await user.keyboard('{Control>}g{/Control}');
+    await waitFor(() => {
+      expect(enviado(calls, 'PUT /api/alzamiento/BCDF12')).toMatchObject({
+        valorNotaria: '5550',
+        comentario: 'Nota 2',
+      });
+    });
+  });
+
   it('warns when the list asked for another record of the same plate', async () => {
     api();
     renderApp('/alzamiento?ppu=BCDF12&registro=85');

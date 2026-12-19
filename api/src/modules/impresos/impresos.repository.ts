@@ -146,7 +146,7 @@ export interface ImpresosRepository {
     clienteId: number,
     maestroId: number,
   ): Promise<DatosSolicitudPrimeraInscripcion | null>;
-  /** Only the Transferencia record ('T') of the client. */
+  /** Only a Transferencia ('T') or Transferencia a Banco ('B') record of the client. */
   transferencia(clienteId: number, maestroId: number): Promise<DatosImpresoTransferencia | null>;
   /** Only the Alzamiento record ('A') of the client, with the vehicle of its Transferencia. */
   alzamiento(clienteId: number, maestroId: number): Promise<DatosImpresoAlzamiento | null>;

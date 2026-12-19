@@ -9,11 +9,13 @@ import {
   ppuSchemas,
   rutSchemas,
 } from './transferencia.schemas.js';
+import type { TipoTransferencia } from './transferencia.config.js';
 import type { TransferenciaService } from './transferencia.service.js';
 
-const RECURSO = 'transferencia';
-
-export function createTransferenciaController(service: TransferenciaService) {
+export function createTransferenciaController(
+  service: TransferenciaService,
+  { recurso }: TipoTransferencia,
+) {
   const catalogos: RequestHandler = async (_req, res) => {
     res.json(await service.catalogos());
   };
@@ -30,21 +32,21 @@ export function createTransferenciaController(service: TransferenciaService) {
   const crear: RequestHandler = async (req, res) => {
     const { body } = getValidated(res, crearSchemas);
     const transferencia = await service.crear(getCliente(req).id, body);
-    req.log.info({ recurso: RECURSO, id: transferencia.id }, 'creado');
+    req.log.info({ recurso, id: transferencia.id }, 'creado');
     res.status(201).json(transferencia);
   };
 
   const modificar: RequestHandler = async (req, res) => {
     const { params, body } = getValidated(res, modificarSchemas);
     const transferencia = await service.modificar(getCliente(req).id, params.ppu, body);
-    req.log.info({ recurso: RECURSO, id: transferencia.id }, 'modificado');
+    req.log.info({ recurso, id: transferencia.id }, 'modificado');
     res.json(transferencia);
   };
 
   const eliminar: RequestHandler = async (req, res) => {
     const { params } = getValidated(res, ppuSchemas);
     const id = await service.eliminar(getCliente(req).id, params.ppu);
-    req.log.info({ recurso: RECURSO, id }, 'eliminado');
+    req.log.info({ recurso, id }, 'eliminado');
     res.status(204).end();
   };
 

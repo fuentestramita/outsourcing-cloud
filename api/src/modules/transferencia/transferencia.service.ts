@@ -25,13 +25,18 @@ import type {
 import {
   ESTADO_ALZAMIENTO_AUTOMATICO,
   NOTARIO_INICIAL,
+  NOTARIO_INICIAL_BANCO,
   OFICINA_ENTREGA_ALZAMIENTO_INICIAL,
   VALOR_ALZAMIENTO,
   VALOR_NOTARIA_INICIAL,
+  VALOR_NOTARIA_INICIAL_BANCO,
   VALOR_TRAMITA_INICIAL,
   VALOR_TRANSFERENCIA_INICIAL,
+  VALOR_TRANSFERENCIA_INICIAL_BANCO,
   cavNuevo,
   origenDelCliente,
+  tramitaNuevoBanco,
+  type TipoTransferencia,
 } from './transferencia.config.js';
 import type {
   GuardarTransferencia,
@@ -132,14 +137,33 @@ function adquirente(f: TransferenciaRow, aBanco: boolean) {
   };
 }
 
+/**
+ * Both parties as frmTransferenciaBanco.asp shows them: each empty field of the Propietario Actual
+ * takes the one of the client; the Adquirente is what is stored.
+ */
+const partesBanco = (f: TransferenciaRow, c: DatosCliente | null) => ({
+  rutPropietarioActual: o(f.RutPropietarioActual, c?.rut),
+  razonSocialPropietarioActual: o(f.NombreRazonSocialPropietarioActual, c?.nombre),
+  direccionPropietarioActual: o(f.DireccionPropietarioActual, c?.direccion),
+  nroDireccionPropietarioActual: o(f.NumeroDireccionPropietarioActual, c?.numero),
+  complementoPropietarioActual: o(f.ComplementoDireccionPropietarioActual, c?.complemento),
+  comunaPropietarioActual: o(f.ComunaPropietarioActual, c?.comuna),
+  ciudadPropietarioActual: o(f.CiudadPropietarioActual, c?.ciudad),
+  ...adquirente(f, true),
+});
+
 function aTransferencia(
+  tipo: TipoTransferencia['codigo'],
   clienteId: number,
   f: TransferenciaRow,
   c: DatosCliente | null,
 ): Transferencia {
-  const aBanco = mismoRut(f.RutAdquirente, c?.rut);
+  const aBanco = tipo === 'B' || mismoRut(f.RutAdquirente, c?.rut);
   const guardada = !f.DesdePrimeraInscripcion;
-  const pa = propietarioActual(f, c, aBanco);
+  const partes =
+    tipo === 'B'
+      ? partesBanco(f, c)
+      : { ...propietarioActual(f, c, aBanco), ...adquirente(f, aBanco) };
   return {
     id: guardada ? f.MaestroID : null,
     aBanco,
@@ -153,7 +177,7 @@ function aTransferencia(
     fechaRecepcionBanco: tx(f.FechaRecepcionBanco),
     fechaPadron: tx(f.FechaPadron),
     rutCliente: tx(f.RutCliente),
-    origen: origenDelCliente(clienteId, tx(f.Origen)),
+    origen: tipo === 'B' ? tx(f.Origen) : origenDelCliente(clienteId, tx(f.Origen)),
     vencimientoContrato: tx(f.VctoCtoL),
     inscripcionOriginal: si(f.TieneInscripcionOriginal),
     razonSocialCliente: tx(f.RazonSocialCliente),
@@ -239,9 +263,8 @@ function aTransferencia(
     meraTenencia: f.MeraTenencia ?? true,
     rechazoPrimera: si(f.RechazoPrimera),
     multas: si(f.Multas),
-    propietarioActual: o(f.PreTransRUTProActual, pa.rutPropietarioActual),
-    ...pa,
-    ...adquirente(f, aBanco),
+    propietarioActual: o(f.PreTransRUTProActual, partes.rutPropietarioActual),
+    ...partes,
     // The ASP left them empty in some cases and saving erased them; they show what is stored.
     contacto: tx(f.Contacto),
     telefonoContacto: tx(f.TelefonoContacto),
@@ -401,6 +424,33 @@ function nueva(clienteId: number, c: DatosCliente | null): Transferencia {
   };
 }
 
+/** A new form with the values frmTransferenciaBanco.asp proposes: the client is the buyer. */
+function nuevaBanco(clienteId: number, c: DatosCliente | null): Transferencia {
+  return {
+    ...nueva(clienteId, c),
+    aBanco: true,
+    origen: '',
+    notarioId: NOTARIO_INICIAL_BANCO,
+    valorTramita: tramitaNuevoBanco(clienteId),
+    valorNotaria: VALOR_NOTARIA_INICIAL_BANCO,
+    valorTransferencia: VALOR_TRANSFERENCIA_INICIAL_BANCO,
+    // Boxes that form did not have.
+    fotocopiaRutBanco: false,
+    certificadoCombustibles: false,
+    certificadoLeasing: false,
+    detalleValores: false,
+    emisorDocumento: tx(c?.nombre),
+    rutEmisor: tx(c?.rut),
+    rutAdquirente: tx(c?.rut),
+    razonSocialAdquirente: tx(c?.nombre),
+    direccionAdquirente: tx(c?.direccion),
+    nroDireccionAdquirente: tx(c?.numero),
+    complementoAdquirente: tx(c?.complemento),
+    comunaAdquirente: tx(c?.comuna),
+    ciudadAdquirente: tx(c?.ciudad),
+  };
+}
+
 export function createTransferenciaService(
   repository: TransferenciaRepository,
   primeraInscripcion: PrimeraInscripcionRepository,
@@ -408,21 +458,24 @@ export function createTransferenciaService(
   alzamiento: AlzamientoRepository,
   comun: ComunRepository,
   archivos: ArchivosService,
+  tipo: TipoTransferencia,
 ) {
+  const esBanco = tipo.codigo === 'B';
+
   /** The Transferencia of the client with that plate (not the data of its Primera Inscripción). */
   const guardada = async (clienteId: number, ppu: string) => {
-    const fila = await repository.datos(clienteId, ppu);
+    const fila = await repository.datos(clienteId, ppu, tipo.codigo);
     return fila && !fila.DesdePrimeraInscripcion ? fila : null;
   };
 
   const existente = async (clienteId: number, ppu: string) => {
     const fila = await guardada(clienteId, ppu);
-    if (!fila) throw new NotFoundError('No existe una Transferencia con esa patente');
+    if (!fila) throw new NotFoundError(`No existe una ${tipo.nombre} con esa patente`);
     return fila;
   };
 
-  const ppuOcupada = (ppu: string) =>
-    new AppError(`La patente ${ppu} ya tiene una Transferencia`, 409, 'PPU_EXISTE', [
+  const ppuOcupada = (ppu: string, nombre = tipo.nombre) =>
+    new AppError(`La patente ${ppu} ya tiene una ${nombre}`, 409, 'PPU_EXISTE', [
       { path: 'ppu', message: 'PPU ya Existe' },
     ]);
 
@@ -433,12 +486,12 @@ export function createTransferenciaService(
         ? primeraInscripcion.cargaDespacho(f.NroOperacion)
         : Promise.resolve(null),
     ]);
-    return conCarga(aTransferencia(clienteId, f, cliente), carga);
+    return conCarga(aTransferencia(tipo.codigo, clienteId, f, cliente), carga);
   };
 
   /**
-   * The data to store. As the ASP, an empty Propietario Actual (except Complemento) is saved with
-   * the data of the client. Fields the screen does not have keep the stored value.
+   * The data to store. As the ASP, an empty Propietario Actual (Complemento only in a Transferencia
+   * a Banco) is saved with the data of the client. Fields the screen does not have keep the stored value.
    */
   const aGuardar = (
     clienteId: number,
@@ -448,6 +501,7 @@ export function createTransferenciaService(
     c: DatosCliente | null,
   ): GuardarTransferencia => ({
     id: maestroId,
+    tipo: tipo.codigo,
     clienteId,
     ppu: d.ppu,
     nroOperacion: vacioANulo(d.nroOperacion),
@@ -487,7 +541,9 @@ export function createTransferenciaService(
     pdf: `${d.ppu}.pdf`,
     direccionPropietarioActual: vacioANulo(o(d.direccionPropietarioActual, c?.direccion)),
     nroDireccionPropietarioActual: vacioANulo(o(d.nroDireccionPropietarioActual, c?.numero)),
-    complementoPropietarioActual: vacioANulo(d.complementoPropietarioActual),
+    complementoPropietarioActual: vacioANulo(
+      esBanco ? o(d.complementoPropietarioActual, c?.complemento) : d.complementoPropietarioActual,
+    ),
     comunaPropietarioActual: vacioANulo(o(d.comunaPropietarioActual, c?.comuna)),
     ciudadPropietarioActual: vacioANulo(o(d.ciudadPropietarioActual, c?.ciudad)),
     comunaAdquirente: vacioANulo(d.comunaAdquirente),
@@ -640,13 +696,14 @@ export function createTransferenciaService(
 
   return {
     async nueva(clienteId: number): Promise<Transferencia> {
-      return nueva(clienteId, await reingresoMt.cliente(clienteId));
+      const cliente = await reingresoMt.cliente(clienteId);
+      return esBanco ? nuevaBanco(clienteId, cliente) : nueva(clienteId, cliente);
     },
 
     /** The Transferencia of the plate or the data of its Primera Inscripción, and its products. */
     async buscar(clienteId: number, ppu: string): Promise<BusquedaTransferencia> {
       const [fila, productos] = await Promise.all([
-        repository.datos(clienteId, ppu),
+        repository.datos(clienteId, ppu, tipo.codigo),
         comun.productosPpu(ppu),
       ]);
       return {
@@ -656,9 +713,17 @@ export function createTransferenciaService(
       };
     },
 
-    /** New Transferencia; 409 if the client already has one with that plate ("PPU ya Existe"). */
+    /**
+     * New Transferencia; 409 if the client already has one with that plate ("PPU ya Existe"). A new
+     * "B" is also refused when the client has a "T" of the plate: spInsertTransferenciaBanco would
+     * overwrite that "T" and turn it into a "B".
+     */
     async crear(clienteId: number, d: DatosTransferencia): Promise<Transferencia> {
       if (await guardada(clienteId, d.ppu)) throw ppuOcupada(d.ppu);
+      if (esBanco) {
+        const otra = await repository.datos(clienteId, d.ppu, 'T');
+        if (otra && !otra.DesdePrimeraInscripcion) throw ppuOcupada(d.ppu, 'Transferencia');
+      }
       return guardar(clienteId, d, null);
     },
 
@@ -690,7 +755,7 @@ export function createTransferenciaService(
       return primeraInscripcion.modelos(marcaId);
     },
 
-    /** "?" next to a RUT: the last address of that RUT (spTraeUltimaDireccionCliente). */
+    /** "?" next to a RUT: the last address of that RUT (spTraeUltimaDireccionCliente_v2). */
     async direccion(rut: string) {
       const d = await primeraInscripcion.direccion(rut);
       return d

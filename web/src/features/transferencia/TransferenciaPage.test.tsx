@@ -73,8 +73,8 @@ const nueva: Transferencia = {
   notarioId: 247,
 };
 
-function api() {
-  return fakeApi({
+function api(recurso = 'transferencia') {
+  const rutas = {
     'GET /api/auth/me': () => ({ status: 200, body: sesion }),
     'POST /api/digitacion': () => ({ status: 201, body: { registro: '1.1.firma' } }),
     'GET /api/transferencia/catalogos': () => ({
@@ -120,7 +120,15 @@ function api() {
     }),
     'PUT /api/transferencia/BCDF12': () => ({ status: 200, body: transferencia }),
     'DELETE /api/transferencia/BCDF12': () => ({ status: 204 }),
-  });
+  } satisfies Parameters<typeof fakeApi>[0];
+  return fakeApi(
+    Object.fromEntries(
+      Object.entries(rutas).map(([k, v]) => [
+        k.replace('/api/transferencia', `/api/${recurso}`),
+        v,
+      ]),
+    ),
+  );
 }
 
 const enviado = (calls: { key: string; body: unknown }[], key: string) =>
@@ -170,6 +178,26 @@ describe('TransferenciaPage', () => {
     for (const campo of ['id', 'aBanco', 'pdf', 'estadoAlzamiento', 'fechaEntrega', 'pdfEntrega']) {
       expect(body).not.toHaveProperty(campo);
     }
+  });
+
+  it('works on "B" records in /transferencia-banco, without certificates', async () => {
+    const { calls } = api('transferencia-banco');
+    const user = userEvent.setup();
+    renderApp('/transferencia-banco?ppu=BCDF12');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Transferencia a Banco' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Imprimir TGR23/ })).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /^Cert\./ })).not.toBeInTheDocument();
+    expect(enviado(calls, 'POST /api/digitacion')).toMatchObject({
+      pantalla: 'transferenciaBanco',
+    });
+
+    await user.keyboard('{Control>}g{/Control}');
+    await waitFor(() => {
+      expect(enviado(calls, 'PUT /api/transferencia-banco/BCDF12')).toBeDefined();
+    });
   });
 
   it('takes a new one from the Primera Inscripción', async () => {

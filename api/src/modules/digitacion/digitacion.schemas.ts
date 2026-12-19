@@ -38,6 +38,8 @@ export const PANTALLAS = {
     formulario: 'Formulario Transferencia Cliente',
     permiso: 'transferencia.ver',
   },
+  // frmTransferenciaBanco.asp.
+  transferenciaBanco: { formulario: 'Formulario Transferencia', permiso: 'transferencia.ver' },
   entregaPrimeraInscripcion: {
     formulario: 'Entrega Primera Inscripción',
     permiso: 'entregas.ver',

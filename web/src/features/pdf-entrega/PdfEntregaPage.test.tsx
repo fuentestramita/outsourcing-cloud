@@ -50,7 +50,9 @@ describe('PdfEntregaPage', () => {
     await waitFor(() => {
       expect(router.state.location.search).toBe(`?producto=T&nroEntrega=13&ano=${ano}`);
     });
-    expect(await screen.findByRole('button', { name: /^Abrir TE13-2025\.pdf/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /^Abrir TE13-2025\.pdf/ }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText('PDF entrega')).toHaveValue('TE13-2025.pdf');
     expect(Object.fromEntries(new URLSearchParams(busquedas(calls).at(-1)))).toEqual({
       producto: 'T',

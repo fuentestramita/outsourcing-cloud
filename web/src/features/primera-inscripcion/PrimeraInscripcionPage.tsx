@@ -28,6 +28,7 @@ import {
   type Opcion,
   useEnterAsTab,
 } from '../../shared/ui/form';
+import { CampoLista, type Lista } from '../formulario-producto/CampoLista';
 import { BotonesCertificados } from '../certificados/BotonesCertificados';
 import { BotonesImpresos } from '../impresos/BotonesImpresos';
 import { BarraAcciones, EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
@@ -559,16 +560,18 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
     name: (typeof LISTAS_ID)[number],
     label: string,
     items: { id: number; nombre: string }[],
-  ) => (
-    <CampoSelect
-      control={control}
-      name={name}
-      label={label}
-      options={opciones(items)}
-      searchable={items.length > 15}
-      {...editable}
-    />
-  );
+    ampliable?: Lista,
+  ) => {
+    const props = {
+      control,
+      name,
+      label,
+      options: opciones(items),
+      searchable: items.length > 15,
+      ...editable,
+    };
+    return ampliable ? <CampoLista lista={ampliable} {...props} /> : <CampoSelect {...props} />;
+  };
   const casilla = (
     name: Parameters<typeof CampoCasilla<PrimeraInscripcionForm>>[0]['name'],
     label: string,
@@ -700,7 +703,7 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
             <CampoTexto control={control} name="ppuDv" label="DV" maxLength={1} {...editable} />
           </FilaCampos>
           <CampoPdf label="PDF TAG" enlace={archivos.data?.pdfTag} />
-          {lista('estadoId', 'Estado', catalogos.estados)}
+          {lista('estadoId', 'Estado', catalogos.estados, 'estados')}
           <CampoTexto
             control={control}
             name="nroOperacion"
@@ -870,7 +873,12 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
             maxLength={50}
             {...editable}
           />
-          {lista('observacionEntregaId', 'Observación entrega', catalogos.observacionesEntrega)}
+          {lista(
+            'observacionEntregaId',
+            'Observación entrega',
+            catalogos.observacionesEntrega,
+            'observacionesEntrega',
+          )}
           <CampoSelect
             control={control}
             name="nroPlacas"
@@ -989,9 +997,11 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
         </GrupoCampos>
 
         <GrupoCampos legend="Datos Vehículo">
-          {lista('tipoVehiculoId', 'Tipo Vehículo', catalogos.tiposVehiculo)}
-          {lista('marcaId', 'Marca', catalogos.marcas)}
-          <CampoSelect
+          {lista('tipoVehiculoId', 'Tipo Vehículo', catalogos.tiposVehiculo, 'tiposVehiculo')}
+          {lista('marcaId', 'Marca', catalogos.marcas, 'marcas')}
+          <CampoLista
+            lista="modelos"
+            marcaId={aNumero(marcaId)}
             control={control}
             name="modeloId"
             label="Modelo"
@@ -1023,7 +1033,7 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
             {...editable}
           />
           <CampoTexto control={control} name="carga" label="Carga" maxLength={18} {...editable} />
-          {lista('unidadCargaId', 'Unidad de Carga', catalogos.unidadesCarga)}
+          {lista('unidadCargaId', 'Unidad de Carga', catalogos.unidadesCarga, 'unidadesCarga')}
           <CampoTexto
             control={control}
             name="nroMotor"
@@ -1046,7 +1056,7 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
             {...editable}
           />
           <CampoTexto control={control} name="nroVin" label="Nº VIN" maxLength={50} {...editable} />
-          {lista('combustibleId', 'Combustible', catalogos.combustibles)}
+          {lista('combustibleId', 'Combustible', catalogos.combustibles, 'combustibles')}
           <CampoTexto
             control={control}
             name="pesoBruto"
@@ -1054,7 +1064,7 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
             maxLength={18}
             {...editable}
           />
-          {lista('unidadPesoId', 'Unidad Peso', catalogos.unidadesCarga)}
+          {lista('unidadPesoId', 'Unidad Peso', catalogos.unidadesCarga, 'unidadesCarga')}
           <CampoTexto
             control={control}
             name="traccion"
@@ -1069,8 +1079,13 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
             maxLength={50}
             {...editable}
           />
-          {lista('unidadPotenciaId', 'Unidad Potencia', catalogos.unidadesPotencia)}
-          {lista('carroceriaId', 'Carrocería', catalogos.carrocerias)}
+          {lista(
+            'unidadPotenciaId',
+            'Unidad Potencia',
+            catalogos.unidadesPotencia,
+            'unidadesPotencia',
+          )}
+          {lista('carroceriaId', 'Carrocería', catalogos.carrocerias, 'carrocerias')}
           <CampoTexto
             control={control}
             name="otraCarroceria"
@@ -1153,7 +1168,7 @@ function Formulario({ base, ficha, filtro, varias, productos, catalogos }: Formu
           </GrupoCampos>
 
           <GrupoCampos legend="Descripción de los documentos recibidos" unaColumna>
-            {lista('tipoDocumentoId', 'Tipo Documento', catalogos.tiposDocumento)}
+            {lista('tipoDocumentoId', 'Tipo Documento', catalogos.tiposDocumento, 'tiposDocumento')}
             <CampoTexto
               control={control}
               name="naturalezaAdquisicion"

@@ -5,6 +5,7 @@ import type { FilaProducto } from './schemas';
 const FORMULARIOS: Readonly<Record<string, { ruta: string; permiso: Permiso }>> = {
   P: { ruta: '/primera-inscripcion', permiso: 'primeraInscripcion.ver' },
   T: { ruta: '/transferencia', permiso: 'transferencia.ver' },
+  B: { ruta: '/transferencia-banco', permiso: 'transferencia.ver' },
   M: { ruta: '/mera-tenencia', permiso: 'meraTenencia.ver' },
   R: { ruta: '/reingreso', permiso: 'reingreso.ver' },
   A: { ruta: '/alzamiento', permiso: 'alzamiento.ver' },

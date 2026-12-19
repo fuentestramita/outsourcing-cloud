@@ -60,7 +60,11 @@ function setup(archivos = fakeArchivos()) {
     spInsertUserTrace: () => [],
     spValidaHorario: () => [{ '': true }],
     spListaClientes: () => [{ ClienteID: 2, Cliente: 'Zeta', URLBotonEntrada: null, Activo: true }],
-    spTraeDatosTransferencia_v2: ({ PPU }) => {
+    spTraeDatosTransferencia_v2: ({ PPU, TipoSolicitudID }) => {
+      if (TipoSolicitudID === 'B') {
+        if (PPU !== 'TRBB01' && !(PPU === 'GHJK34' && guardada)) return [];
+        return [fila({ PPU, MaestroID: 80, Origen: null, RazonSocialCliente: 'CLIENTE ROW' })];
+      }
       if (PPU === 'BCDF12') return [fila()];
       if (PPU === 'GHJK34' && guardada) return [fila({ PPU: 'GHJK34', MaestroID: 71 })];
       if (PPU === 'BANC01') return [fila({ PPU: 'BANC01', RutAdquirente: '3-5', Contacto: null })];
@@ -108,7 +112,7 @@ function setup(archivos = fakeArchivos()) {
     spExisteAlzamiento: ({ PPU }) => (PPU === 'BCDF12' ? [{ MaestroID: 90 }] : []),
     spInsertAlzamiento: () => ({ output: { Status: 91 } }),
     spDeleteTransferencia: () => ({ output: { Status: 1 } }),
-    spTraeUltimaDireccionCliente: () => [
+    spTraeUltimaDireccionCliente_v2: () => [
       {
         RAZONSOCIAL: ' EMPRESA ',
         DIRECCION: 'CALLE 2',
@@ -156,6 +160,84 @@ async function sesion(ctx: Ctx, usuario = '11.111.111-1') {
 const llamadas = (ctx: Ctx, proc: string) => ctx.fake.calls.filter((c) => c.proc === proc);
 
 const datos = { anoFiltro: 2024, ppu: 'ghjk34', valorTramita: '0,3', alzamiento: true };
+
+describe('transferencia-banco API (type "B")', () => {
+  const BANCO = '/api/transferencia-banco';
+  let ctx: Ctx;
+  beforeEach(() => {
+    ctx = setup();
+  });
+
+  it('opens the "B" with the client as Propietario Actual and the stored Adquirente', async () => {
+    const res = await request(ctx.app)
+      .get(`${BANCO}/TRBB01`)
+      .set('Cookie', await sesion(ctx));
+    expect(res.body.transferencia).toMatchObject({
+      id: 80,
+      aBanco: true,
+      rutPropietarioActual: '3-5',
+      razonSocialPropietarioActual: 'Zeta S.A.',
+      complementoPropietarioActual: 'OF 2',
+      razonSocialAdquirente: 'COMPRADOR',
+      direccionAdquirente: '',
+    });
+    // A "T" is not a Transferencia a Banco.
+    const otra = await request(ctx.app)
+      .get(`${BANCO}/BCDF12`)
+      .set('Cookie', await sesion(ctx));
+    expect(otra.body.transferencia).toBeNull();
+  });
+
+  it('proposes the values of frmTransferenciaBanco.asp', async () => {
+    const res = await request(ctx.app)
+      .get(`${BANCO}/formulario-nuevo`)
+      .set('Cookie', await sesion(ctx));
+    expect(res.body).toMatchObject({
+      aBanco: true,
+      notarioId: 102,
+      valorTramita: '0,7',
+      valorNotaria: '2000',
+      valorTransferencia: '21330',
+      valorCav: '1680',
+      emisorDocumento: 'Zeta S.A.',
+      rutAdquirente: '3-5',
+      direccionAdquirente: 'CALLE',
+    });
+  });
+
+  it('creates, modifies and deletes only records "B"', async () => {
+    const cookie = await sesion(ctx);
+    const post = await request(ctx.app).post(BANCO).set(CSRF).set('Cookie', cookie).send(datos);
+    expect(post.status).toBe(201);
+    expect(llamadas(ctx, 'spInsertTransferenciaBanco')[0]?.inputs).toMatchObject({
+      MaestroID: -1,
+      TipoSolicitudID: 'B',
+      ComplementoDireccionPropietarioActual: 'OF 2',
+    });
+    const put = await request(ctx.app)
+      .put(`${BANCO}/TRBB01`)
+      .set(CSRF)
+      .set('Cookie', cookie)
+      .send({ ...datos, ppu: 'TRBB01' });
+    expect(put.status).toBe(200);
+    expect(llamadas(ctx, 'spInsertTransferenciaBanco')[1]?.inputs).toMatchObject({
+      MaestroID: 80,
+      TipoSolicitudID: 'B',
+    });
+    const del = await request(ctx.app).delete(`${BANCO}/BCDF12`).set(CSRF).set('Cookie', cookie);
+    expect(del.status).toBe(404);
+  });
+
+  it('does not create one over a "T" of the client: the procedure would convert it', async () => {
+    const res = await request(ctx.app)
+      .post(BANCO)
+      .set(CSRF)
+      .set('Cookie', await sesion(ctx))
+      .send({ ...datos, ppu: 'BCDF12' });
+    expect(res.status).toBe(409);
+    expect(llamadas(ctx, 'spInsertTransferenciaBanco')).toHaveLength(0);
+  });
+});
 
 describe('transferencia API', () => {
   let ctx: Ctx;

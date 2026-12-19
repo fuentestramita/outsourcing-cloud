@@ -8,7 +8,7 @@ const PROC = {
   guardar: 'spInsertMeraTenencia',
   contrato: 'spTraeListaPPUContrato',
   primera: 'spGetDatosPrimeraInscripcion',
-  nombreRut: 'spTraeUltimaDireccionCliente',
+  nombreRut: 'spTraeUltimaDireccionCliente_v2',
 } as const;
 
 const ID = sql.Numeric(18, 0);

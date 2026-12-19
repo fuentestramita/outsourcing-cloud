@@ -28,6 +28,7 @@ import {
   type Opcion,
   useEnterAsTab,
 } from '../../shared/ui/form';
+import { CampoLista } from '../formulario-producto/CampoLista';
 import { BarraAcciones, EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
 import { useStatus } from '../../shared/ui/status/use-status';
 import { useSesionActiva } from '../auth/sesion-context';
@@ -552,21 +553,24 @@ function Formulario({
 
         <div className={styles.columnas}>
           <GrupoCampos legend="Valores" unaColumna>
-            <CampoSelect
+            <CampoLista
+              lista="valorTramita"
               control={control}
               name="valorTramita"
               label="Valor Tramita"
               options={montos.tramita}
               {...editable}
             />
-            <CampoSelect
+            <CampoLista
+              lista="valorNotaria"
               control={control}
               name="valorNotaria"
               label="Valor Notaria"
               options={montos.notaria}
               {...editable}
             />
-            <CampoSelect
+            <CampoLista
+              lista="valorAnotacion"
               control={control}
               name="valorAnotacion"
               label="Valor Anotacion"

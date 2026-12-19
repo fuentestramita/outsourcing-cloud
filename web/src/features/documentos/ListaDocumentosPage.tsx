@@ -6,7 +6,14 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAtajos } from '../../shared/hooks/use-atajos';
 import { formatearRut } from '../../shared/lib/rut';
-import { CampoCasilla, CampoFecha, CampoTexto, CeldaPdf, columnaPdf, GrupoCampos } from '../../shared/ui/form';
+import {
+  CampoCasilla,
+  CampoFecha,
+  CampoTexto,
+  CeldaPdf,
+  columnaPdf,
+  GrupoCampos,
+} from '../../shared/ui/form';
 import { EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
 import { useStatus } from '../../shared/ui/status/use-status';
 import { useSesionActiva } from '../auth/sesion-context';

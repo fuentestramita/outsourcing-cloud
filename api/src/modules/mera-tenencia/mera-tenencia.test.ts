@@ -114,7 +114,7 @@ function setup({ conPrimera = true, archivos = fakeArchivos() } = {}) {
       conPrimera
         ? [{ RutCliente: '33.333.333-3', RazonSocialCliente: 'LEASING', Estado: 'INSCRITO' }]
         : [],
-    spTraeUltimaDireccionCliente: () => [{ RAZONSOCIAL: ' PERSONA ' }],
+    spTraeUltimaDireccionCliente_v2: () => [{ RAZONSOCIAL: ' PERSONA ' }],
     spGetDatosCliente: () => [
       {
         RutCliente: '3-5',

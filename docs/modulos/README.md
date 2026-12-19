@@ -48,8 +48,10 @@ Estados: ✅ probado por el usuario · 🟨 hecho, falta aplicar scripts o revis
 | Formulario Alzamiento | [alzamiento.md](alzamiento.md) | `frmAlzamiento` | 042 | 🟨 |
 | Formulario Reingreso Mera Tenencia | [reingreso-mera-tenencia.md](reingreso-mera-tenencia.md) | `frmReingresoMeraTenencia` | 043 | 🟨 |
 | Formulario Mera Tenencia | [mera-tenencia.md](mera-tenencia.md) | `frmMeraTenencia` | 044, 053 | 🟨 |
+| Agregar a las listas (botones "?") | [listas.md](listas.md) | `ajaxInsertValorCombo` | 054 | 🟨 |
 | Formulario Primera Inscripción | [primera-inscripcion.md](primera-inscripcion.md) | `frmPrimeraInscripcion` | 045 | 🟨 |
 | Formulario Transferencia | [transferencia.md](transferencia.md) | `frmTransferencia` | 046 | 🟨 |
+| Formulario Transferencia a Banco | [transferencia-banco.md](transferencia-banco.md) | `frmTransferenciaBanco` | 056 | 🟨 |
 | Entregas (4 pantallas) | [entregas.md](entregas.md) | `vwListadoEntrega`, `vwListadoEntregaTR`, `vwListadoEntregaTRBco`, `vwListadoEntregaRI` | 047 | 🟨 |
 | Archivos (descarga de PDF) | [archivos.md](archivos.md) | `FileExists` y enlaces `./PDFS/…` de cada página; `api-file` v2 (C#) | — | 🟨 Formularios, listados, PDF Entrega y Genera DVD hechos; `api-file` v2 publicado; falta publicar el ZIP de Genera DVD |
 

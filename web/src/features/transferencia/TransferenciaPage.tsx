@@ -29,6 +29,7 @@ import {
   type Opcion,
   useEnterAsTab,
 } from '../../shared/ui/form';
+import { CampoLista, type Lista } from '../formulario-producto/CampoLista';
 import { BotonesCertificados } from '../certificados/BotonesCertificados';
 import { BotonesImpresos } from '../impresos/BotonesImpresos';
 import { BarraAcciones, EncabezadoPantalla, ErrorCarga } from '../../shared/ui/pantalla';
@@ -66,8 +67,8 @@ import {
   type TransferenciaForm,
   type TransferenciaFormValido,
 } from './schemas';
+import type { TipoTransferencia } from './tipos';
 
-const RUTA = '/transferencia';
 const CAMPOS = Object.keys(formSchema.shape) as (keyof TransferenciaForm)[];
 const DESDE_PRIMERA = `${NO_EXISTE}, Se rescataron los datos del vehiculo desde la Primera inscripcion`;
 const GUARDADO = 'Los datos fueron guardados';
@@ -180,24 +181,24 @@ function CampoRutTexto({
 }
 
 /**
- * Formulario Transferencia (frmTransferencia.asp). /transferencia is a new one;
- * /transferencia?ppu=X searches the plate in the active client and opens it. Without a
+ * Formulario Transferencia (frmTransferencia.asp, and frmTransferenciaBanco.asp with the type
+ * TRANSFERENCIA_BANCO). /transferencia is a new one; /transferencia?ppu=X searches the plate in the active client and opens it. Without a
  * Transferencia, the data of the Primera Inscripción of the plate fill a new one, as the ASP.
  */
-export default function TransferenciaPage() {
-  useRegistroDigitacion('transferencia');
+export default function TransferenciaPage({ tipo }: { tipo: TipoTransferencia }) {
+  useRegistroDigitacion(tipo.pantalla);
   const [params] = useSearchParams();
   const buscada = ppuSchema.safeParse(params.get('ppu') ?? '');
   const ppu = buscada.success ? buscada.data : null;
-  const busqueda = useBusquedaTransferencia(ppu);
-  const nueva = useNuevaTransferencia();
-  const catalogos = useCatalogosTransferencia();
+  const busqueda = useBusquedaTransferencia(tipo.recurso, ppu);
+  const nueva = useNuevaTransferencia(tipo.recurso);
+  const catalogos = useCatalogosTransferencia(tipo.recurso);
 
   const error = catalogos.error ?? busqueda.error ?? nueva.error;
   if (error) {
     return (
       <>
-        <EncabezadoPantalla titulo="Transferencia" ayuda="No se pudo abrir el formulario." />
+        <EncabezadoPantalla titulo={tipo.nombre} ayuda="No se pudo abrir el formulario." />
         <ErrorCarga
           error={error}
           onReintentar={() => {
@@ -217,6 +218,7 @@ export default function TransferenciaPage() {
   return (
     <Formulario
       key={`${ppu ?? ''}-${String(busqueda.dataUpdatedAt)}`}
+      tipo={tipo}
       base={base}
       encontrada={encontrada !== null}
       desdePrimeraInscripcion={busqueda.data?.desdePrimeraInscripcion ?? false}
@@ -228,6 +230,7 @@ export default function TransferenciaPage() {
 }
 
 interface FormularioProps {
+  tipo: TipoTransferencia;
   base: Transferencia;
   encontrada: boolean;
   desdePrimeraInscripcion: boolean;
@@ -237,6 +240,7 @@ interface FormularioProps {
 }
 
 function Formulario({
+  tipo,
   base,
   encontrada,
   desdePrimeraInscripcion,
@@ -250,11 +254,13 @@ function Formulario({
   const { setStatus } = useStatus();
   const onKeyDown = useEnterAsTab();
   const formId = useId();
+  const { recurso } = tipo;
+  const inicio = `/${recurso}`;
   // Data taken from the Primera Inscripción are a new Transferencia (no id yet).
   const ppuActual = base.id === null ? null : base.ppu;
-  const archivos = useArchivosTransferencia(ppuActual);
-  const guardar = useGuardarTransferencia(ppuActual);
-  const eliminar = useEliminarTransferencia();
+  const archivos = useArchivosTransferencia(recurso, ppuActual);
+  const guardar = useGuardarTransferencia(recurso, ppuActual);
+  const eliminar = useEliminarTransferencia(recurso);
 
   const soloLectura = !tienePermiso(sesion, 'transferencia.editar');
   const puedeEliminar = ppuActual !== null && tienePermiso(sesion, 'transferencia.eliminar');
@@ -335,7 +341,7 @@ function Formulario({
   }, [subscribe, setValue]);
 
   const marcaId = useWatch({ control, name: 'marcaId' });
-  const modelos = useModelos(aNumero(marcaId));
+  const modelos = useModelos(recurso, aNumero(marcaId));
 
   const conConfirmacion = (accion: () => void) => {
     if (!isDirty) {
@@ -352,7 +358,7 @@ function Formulario({
   };
 
   const abrir = (ppu: string | null) => {
-    void navigate(rutaFormulario(RUTA, ppu));
+    void navigate(rutaFormulario(inicio, ppu));
   };
 
   const buscar = buscarForm.handleSubmit(({ ppu }) => {
@@ -392,7 +398,7 @@ function Formulario({
     const rut = getValues(campoRut).trim();
     if (rut === '') return;
     const opciones = { shouldDirty: true };
-    transferenciaApi.direccion(rut).then(
+    transferenciaApi.direccion(recurso, rut).then(
       (d) => {
         if (!d) {
           void message.info('No se encontraron datos para ese RUT');
@@ -419,7 +425,7 @@ function Formulario({
         onSuccess: (guardada) => {
           setStatus(GUARDADO);
           void message.success(GUARDADO);
-          void navigate(rutaFormulario(RUTA, guardada.ppu), { replace: true });
+          void navigate(rutaFormulario(inicio, guardada.ppu), { replace: true });
         },
         onError: (e) => {
           const colocados = aplicarErroresApi(e, setError, CAMPOS);
@@ -444,15 +450,15 @@ function Formulario({
     if (ppuActual === null) return;
     modal.confirm({
       title: '¿Esta seguro de eliminar la información?',
-      content: `Se eliminará la Transferencia de la patente ${ppuActual}. Esta acción no se puede deshacer.`,
+      content: `Se eliminará la ${tipo.nombre} de la patente ${ppuActual}. Esta acción no se puede deshacer.`,
       okText: 'Eliminar',
       okButtonProps: { danger: true },
       cancelText: 'Cancelar',
       onOk: () =>
         eliminar.mutateAsync(ppuActual).then(
           () => {
-            setStatus('Transferencia eliminada');
-            void message.success('Transferencia eliminada');
+            setStatus(`${tipo.nombre} eliminada`);
+            void message.success(`${tipo.nombre} eliminada`);
             abrir(null);
           },
           (e: unknown) => {
@@ -515,22 +521,33 @@ function Formulario({
     name: (typeof LISTAS_ID)[number],
     label: string,
     items: { id: number; nombre: string }[],
-  ) => (
-    <CampoSelect
-      control={control}
-      name={name}
-      label={label}
-      options={opciones(items)}
-      searchable={items.length > 15}
-      {...editable}
-    />
-  );
+    ampliable?: Lista,
+  ) => {
+    const props = {
+      control,
+      name,
+      label,
+      options: opciones(items),
+      searchable: items.length > 15,
+      ...editable,
+    };
+    return ampliable ? <CampoLista lista={ampliable} {...props} /> : <CampoSelect {...props} />;
+  };
   const monto = (
     name:
       'valorTramita' | 'valorNotaria' | 'valorTransferencia' | 'valorCav' | 'valorDespachoCorreo',
     label: string,
     items: Opcion<string>[],
-  ) => <CampoSelect control={control} name={name} label={label} options={items} {...editable} />;
+  ) => (
+    <CampoLista
+      lista={name}
+      control={control}
+      name={name}
+      label={label}
+      options={items}
+      {...editable}
+    />
+  );
   const casilla = (
     name: Parameters<typeof CampoCasilla<TransferenciaForm>>[0]['name'],
     label: string,
@@ -578,7 +595,9 @@ function Formulario({
       {base.id !== null && (
         <>
           <BotonesImpresos producto="transferencia" maestroId={base.id} />
-          <BotonesCertificados producto="transferencia" maestroId={base.id} />
+          {tipo.certificados && (
+            <BotonesCertificados producto="transferencia" maestroId={base.id} />
+          )}
         </>
       )}
       {puedeEliminar && (
@@ -595,7 +614,7 @@ function Formulario({
   // "TRANSFERENCIA A BANCO" or "A CLIENTE" once the form shows data, as the ASP.
   const titulo = encontrada
     ? `Transferencia a ${base.aBanco ? 'Banco' : 'Cliente'}`
-    : 'Nueva Transferencia';
+    : `Nueva ${tipo.nombre}`;
   const ayuda = soloLectura
     ? 'Solo consulta. Busque por patente.'
     : 'Transferencia del vehículo. Busque por patente en el cliente activo. Los campos marcados con * son obligatorios.';
@@ -766,9 +785,11 @@ function Formulario({
 
         <div className={styles.columnas}>
           <GrupoCampos legend="DATOS VEHÍCULO" unaColumna>
-            {lista('tipoVehiculoId', 'Tipo Vehículo', catalogos.tiposVehiculo)}
-            {lista('marcaId', 'Marca', catalogos.marcas)}
-            <CampoSelect
+            {lista('tipoVehiculoId', 'Tipo Vehículo', catalogos.tiposVehiculo, 'tiposVehiculo')}
+            {lista('marcaId', 'Marca', catalogos.marcas, 'marcas')}
+            <CampoLista
+              lista="modelos"
+              marcaId={aNumero(marcaId)}
               control={control}
               name="modeloId"
               label="Modelo"
@@ -784,7 +805,7 @@ function Formulario({
             {campo('nroSerieVin', 'Nro.Serie/VIN', 50)}
           </GrupoCampos>
           <GrupoCampos legend="DESCRIPCIÓN DE LOS DOCUMENTOS RECIBIDOS" unaColumna>
-            {lista('tipoDocumentoId', 'Tipo Documento', catalogos.tiposDocumento)}
+            {lista('tipoDocumentoId', 'Tipo Documento', catalogos.tiposDocumento, 'tiposDocumento')}
             {campo('nroDocumento', 'N° Documento', 15)}
             {campo('lugarDocumento', 'Lugar Documento', 25)}
             {fecha('fechaDocumento', 'Fecha Documento')}
@@ -814,7 +835,7 @@ function Formulario({
             help="Tasa 1.5 %: se calcula al salir de Avaluo Fiscal"
             {...editable}
           />
-          {lista('notarioId', 'Notario', catalogos.notarios)}
+          {lista('notarioId', 'Notario', catalogos.notarios, 'notarios')}
           {casilla('limitaciones', 'Limitaciones', 'SI')}
           {casilla('zonaFranca', 'Zona Franca', 'SI')}
           {casilla('meraTenencia', 'Mera Tenencia', 'SI')}

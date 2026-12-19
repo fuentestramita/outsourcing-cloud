@@ -52,9 +52,14 @@ import { createArchivoRegistroRouter } from './modules/archivo-registro/archivo-
 import { createEntregasRouter } from './modules/entregas/entregas.routes.js';
 import { createCargaBancoRouter } from './modules/carga-banco/carga-banco.routes.js';
 import { createReingresoRouter } from './modules/reingreso/reingreso.routes.js';
+import { createListasRouter } from './modules/listas/listas.routes.js';
 import { createAlzamientoRouter } from './modules/alzamiento/alzamiento.routes.js';
 import { createMeraTenenciaRouter } from './modules/mera-tenencia/mera-tenencia.routes.js';
 import { createPrimeraInscripcionRouter } from './modules/primera-inscripcion/primera-inscripcion.routes.js';
+import {
+  TRANSFERENCIA,
+  TRANSFERENCIA_BANCO,
+} from './modules/transferencia/transferencia.config.js';
 import { createTransferenciaRouter } from './modules/transferencia/transferencia.routes.js';
 import { createReingresoMeraTenenciaRouter } from './modules/reingreso-mera-tenencia/reingreso-mera-tenencia.routes.js';
 import { createChileExpressRouter } from './modules/chile-express/chile-express.routes.js';
@@ -214,6 +219,7 @@ export function createApp({
   app.use('/api/entregas', createEntregasRouter(db, requireAuth));
   app.use('/api/carga-banco', createCargaBancoRouter(db, requireAuth, logger));
   app.use('/api/reingreso', createReingresoRouter(db, requireAuth, archivos));
+  app.use('/api/listas', createListasRouter(db, requireAuth));
   app.use('/api/alzamiento', createAlzamientoRouter(db, requireAuth, archivos));
   app.use(
     '/api/mera-tenencia',
@@ -232,7 +238,14 @@ export function createApp({
     createReingresoMeraTenenciaRouter(db, requireAuth, archivos),
   );
   app.use('/api/primera-inscripcion', createPrimeraInscripcionRouter(db, requireAuth, archivos));
-  app.use('/api/transferencia', createTransferenciaRouter(db, requireAuth, archivos));
+  app.use(
+    '/api/transferencia',
+    createTransferenciaRouter(db, requireAuth, archivos, TRANSFERENCIA),
+  );
+  app.use(
+    '/api/transferencia-banco',
+    createTransferenciaRouter(db, requireAuth, archivos, TRANSFERENCIA_BANCO),
+  );
   app.use('/api/digitacion', createDigitacionRouter(db, requireAuth, env.SESSION_SECRET));
 
   app.use(notFoundHandler);
