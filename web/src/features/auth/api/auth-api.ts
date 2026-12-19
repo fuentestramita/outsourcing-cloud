@@ -27,6 +27,10 @@ export function logout(): Promise<void> {
   return requestVoid('/auth/logout', { method: 'POST', ignoreUnauthorized: true });
 }
 
+export function cambiarClave(datos: { claveActual: string; claveNueva: string }): Promise<void> {
+  return requestVoid('/auth/clave', { method: 'PUT', body: datos });
+}
+
 export function seleccionarCliente(clienteId: number): Promise<Sesion> {
   return request('/auth/cliente', sesionSchema, { method: 'PUT', body: { clienteId } });
 }

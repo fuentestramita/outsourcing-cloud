@@ -1,11 +1,11 @@
 import { Router, type RequestHandler } from 'express';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
-import { requirePermission } from '../../middleware/auth.js';
+import { getAuth, requirePermission } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { AppError } from '../../shared/errors.js';
 import { limpiarRut } from '../../shared/rut.js';
 import type { createAuthController } from './auth.controller.js';
-import { loginSchemas, seleccionarClienteSchemas } from './auth.schemas.js';
+import { cambiarClaveSchemas, loginSchemas, seleccionarClienteSchemas } from './auth.schemas.js';
 
 const FIFTEEN_MINUTES = 15 * 60_000;
 
@@ -43,6 +43,16 @@ function createLoginLimiters(): RequestHandler[] {
   ];
 }
 
+/** Per user: slows down guessing the current password from an open session. */
+const createClaveLimiter = () =>
+  rateLimit({
+    windowMs: FIFTEEN_MINUTES,
+    limit: 5,
+    skipSuccessfulRequests: true,
+    handler: tooManyAttempts,
+    keyGenerator: (req) => String(getAuth(req).user.id),
+  });
+
 export function createAuthRouter(
   controller: ReturnType<typeof createAuthController>,
   requireAuth: RequestHandler,
@@ -51,6 +61,13 @@ export function createAuthRouter(
   router.post('/login', ...createLoginLimiters(), validate(loginSchemas), controller.login);
   router.post('/logout', controller.logout);
   router.get('/me', requireAuth, controller.me);
+  router.put(
+    '/clave',
+    requireAuth,
+    createClaveLimiter(),
+    validate(cambiarClaveSchemas),
+    controller.cambiarClave,
+  );
   router.put(
     '/cliente',
     requireAuth,

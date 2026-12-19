@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.7"
   },
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:describe": "tsx --env-file-if-exists=.env tools/describe-procs.ts"
+    "db:describe": "tsx --env-file-if-exists=.env tools/describe-procs.ts",
+    "claves:migrar": "tsx --env-file-if-exists=.env tools/migrar-claves.ts"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

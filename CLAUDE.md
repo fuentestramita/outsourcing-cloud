@@ -395,7 +395,8 @@ Ant Design se adapta al estilo de §7.1; no se usa su aspecto por defecto donde 
 ## 9. Decisiones pendientes (preguntar al usuario, no asumir)
 
 1. ~~Librería de UI~~ → **resuelta: Ant Design** (2026-12-14), reglas en §7.2.
-2. Estrategia de claves: hash y SP nuevos, y coordinación con la Extranet.
+2. ~~Estrategia de claves~~ → **resuelta: argon2id en `dbo.UserClave`** (2026-12-18), sin tocar `Users` ni la
+   Extranet, que tiene otros usuarios. Ver `docs/modulos/cambio-clave.md`.
 3. Permisos por perfil en BD frente a listas fijas de `UserID`.
 4. Compartir tipos/schemas entre `api/` y `web/`.
 5. Convivencia con el ASP durante la migración (login compartido o no).

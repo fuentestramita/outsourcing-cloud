@@ -13,11 +13,7 @@ Leyenda:
 ======================================================================
 
 - Entrega Valija (lstReporteEntregaValija.asp, vwLEntregaValijaWord.asp)
-  [DECIDIR] Solo si el SP existe en producción (no está en la BD local).
-
-- Cambio de clave (CambioClave.asp)
-  [DECIDIR] Bloqueado: espera la decisión de claves con hash (argon2id/bcrypt) y su coordinación con el ASP
-            y la Extranet (CLAUDE.md §9.2). Requiere SP nuevo.
+  Omitida (decisión tuya, 18/12/2026).
 
 - Páginas sin enlaces (vwListadoPrimeraInscripcion.asp y ajaxListadoPrimeraInscripcion.asp, ListaTransferencia.asp,
   pagEntregaP.asp, printConDiv.asp, printSinDiv.asp, vwLEntregaAWord.asp)
@@ -132,10 +128,7 @@ Leyenda:
 - Transferencia a Banco (frmTransferenciaBanco.asp)
   [PROBAR] Crear, modificar y eliminar (escribe trámites "B"; la copia local no tiene ninguno). Incluye el Alzamiento
            automático y las tres impresiones.
-  [DECIDIR] Valor Tramita inicial 0,7 (clientes 2 y 5): no está en la lista de montos y la pantalla queda en 0, como el
-            ASP. ¿Agregar 0,7 a la lista o proponer otro valor?
-  [DECIDIR] Si el cliente ya tiene una Transferencia "T" de la patente, no se puede crear la "B": el SP de guardar
-            convertiría la "T" en "B". Si las dos deben convivir, hace falta un SP _v2 para guardar.
+  Si el cliente ya tiene una Transferencia "T" de la patente, no se puede crear la "B" (decisión tuya, 18/12/2026).
 
 - Alzamiento
   [PROBAR] Crear, modificar y eliminar.
@@ -172,6 +165,15 @@ Leyenda:
 3. TEMAS GENERALES
 ======================================================================
 
+- Claves con hash y Cambio de Clave (docs/modulos/cambio-clave.md)
+  [PROBAR] Entrar con tu clave de siempre y cambiarla en "Cambiar Clave" (barra superior).
+  [TÉCNICO] En producción: aplicar el script 058 y ejecutar "npm run claves:migrar -- --aplicar".
+  [TÉCNICO] Al apagar el ASP, vaciar Users.password (sigue en texto plano porque el ASP la usa).
+
+- Usuario de BD de la API en local
+  [TÉCNICO] api/.env conecta como administrador (sysadmin). Cambiarlo por un usuario que solo tenga el rol
+            rol_api_tramita, para que en local se note si falta un permiso.
+
 - Descarga de PDF
   [TÉCNICO] Publicar api-file v2 y probar la descarga con archivos reales en todos los módulos con PDF.
 
@@ -183,7 +185,6 @@ Leyenda:
             corridas. Se repite la corrida. Probar con otra versión de Node 24; falta ver si ocurre en el CI (Linux).
 
 - Decisiones pendientes de CLAUDE.md §9
-  [DECIDIR] Claves con hash y SP nuevos (coordinado con la Extranet).
   [DECIDIR] Permisos por perfil en BD frente a las listas fijas de UserID.
   [DECIDIR] Compartir tipos/schemas entre api/ y web/.
   [DECIDIR] Convivencia con el ASP durante la migración (login compartido o no).
@@ -193,7 +194,7 @@ Leyenda:
 
 - Despliegue en Azure
   [TÉCNICO] Recurso privado (file share) para CERTIFICADOS_DIR e IMPRESOS_DIR, Key Vault, infraestructura como
-            código y aplicar en la nube los scripts db/scripts 001 a 056.
+            código y aplicar en la nube los scripts db/scripts 001 a 058.
   [TÉCNICO] Rotar la clave de BD que aparece en general.asp antes de publicar.
 
 - Dudas abiertas de MIGRACION.md §5

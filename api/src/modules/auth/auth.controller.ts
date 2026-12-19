@@ -4,7 +4,7 @@ import { getValidated } from '../../middleware/validate.js';
 import { AppError, NotFoundError } from '../../shared/errors.js';
 import type { ClientesService } from '../clientes/clientes.service.js';
 import { permissionsFor } from '../permissions/permissions.js';
-import { loginSchemas, seleccionarClienteSchemas } from './auth.schemas.js';
+import { cambiarClaveSchemas, loginSchemas, seleccionarClienteSchemas } from './auth.schemas.js';
 import type { AuthService } from './auth.service.js';
 import type { Session, SessionManager } from './session.js';
 
@@ -62,5 +62,13 @@ export function createAuthController({ auth, clientes, sessions }: Deps) {
     res.json(toMe(session));
   };
 
-  return { login, logout, me, seleccionarCliente };
+  const cambiarClave: RequestHandler = async (req, res) => {
+    const { body } = getValidated(res, cambiarClaveSchemas);
+    const { user } = getAuth(req);
+    await auth.cambiarClave(user, body.claveActual, body.claveNueva);
+    req.log.info({ userId: user.id }, 'clave cambiada');
+    res.status(204).end();
+  };
+
+  return { login, logout, me, seleccionarCliente, cambiarClave };
 }

@@ -39,6 +39,9 @@ export function AppLayout() {
               </Link>
             )}
           </span>
+          <Link to="/cambio-clave" className={styles.sessionLink}>
+            Cambiar Clave
+          </Link>
           <Button
             size="small"
             icon={<LogoutOutlined />}

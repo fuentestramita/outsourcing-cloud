@@ -103,6 +103,7 @@ En el ASP, cualquier usuario puede elegir cualquier cliente activo de `spListaCl
 página acepta el `ClienteID` que envía el navegador sin validarlo. En la API:
 
 - En el inicio el usuario presiona el logo del cliente (orden de `Clientes.orden`, como en el ASP).
+- `PUT /api/auth/clave` (Cambio de Clave) no pide permiso: cualquier usuario con sesión cambia solo la suya.
 - `PUT /api/auth/cliente` comprueba en el servidor que el cliente exista y esté activo, y lo
   guarda en la sesión (cookie firmada). Las demás rutas lo leen de la sesión, nunca del cliente.
 - Si en el futuro un usuario debe ver solo algunos clientes, el cambio queda en

@@ -48,6 +48,7 @@ const MeraTenenciaPage = lazy(() => import('../features/mera-tenencia/MeraTenenc
 const PrimeraInscripcionPage = lazy(
   () => import('../features/primera-inscripcion/PrimeraInscripcionPage'),
 );
+const CambioClavePage = lazy(() => import('../features/auth/pages/CambioClavePage'));
 const TransferenciaPage = lazy(() => import('../features/transferencia/TransferenciaPage'));
 const CargaBancoPage = lazy(() => import('../features/carga-banco/CargaBancoPage'));
 const ArchivoRegistroPage = lazy(() => import('../features/archivo-registro/ArchivoRegistroPage'));
@@ -204,6 +205,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'cambio-clave', element: <CambioClavePage /> },
       { path: 'propuestas', element: <ListaPropuestasPage /> },
       { path: 'propuestas/nueva', element: <PropuestaPage /> },
       { path: 'propuestas/:id', element: <PropuestaPage /> },

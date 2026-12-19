@@ -11,8 +11,27 @@ export interface ProcCall {
   inputs: Record<string, unknown>;
 }
 
-/** Stand-in for the connection pool: answers each stored procedure with a handler. */
-export function createFakeDb(handlers: Record<string, ProcHandler>) {
+/** Hash of the password "x", cheap on purpose: every test logs in. */
+const HASH_X =
+  '$argon2id$v=19$m=8,t=1,p=1$c2FsLWRlLXBydWViYS0xNg$sgsDlglL1fZH26DjLUZqOI+6SUTjMTpsh+1z7QoWmj0';
+
+/**
+ * Stand-in for the connection pool: answers each stored procedure with a handler. Without one for
+ * spLogin_v2, the users of the spLogin handler log in with the password "x".
+ */
+export function createFakeDb(propios: Record<string, ProcHandler>) {
+  const handlers: Record<string, ProcHandler> = {
+    spLogin_v2: ({ Usuario }) => {
+      const usuarios = propios.spLogin?.({ Usuario, Clave: 'x' }) ?? [];
+      return (Array.isArray(usuarios) ? usuarios : []).map((u) => ({
+        ...(u as object),
+        ClaveHash: HASH_X,
+        IgnoraMayusculas: true,
+        EnHorario: true,
+      }));
+    },
+    ...propios,
+  };
   const calls: ProcCall[] = [];
 
   const executor: ProcExecutor = {

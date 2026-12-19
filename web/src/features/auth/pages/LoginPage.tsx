@@ -8,7 +8,7 @@ import { CampoTexto, GrupoCampos, useEnterAsTab } from '../../../shared/ui/form'
 import type { LoginState } from '../components/RequireAuth';
 import { useLogin, useSesion } from '../hooks/use-sesion';
 import { rutaSegura } from '../safe-path';
-import { loginFormSchema, type LoginForm } from '../schemas';
+import { CLAVE_MAXIMO, loginFormSchema, type LoginForm } from '../schemas';
 import styles from './LoginPage.module.css';
 
 const motivos: Record<string, string> = {
@@ -91,7 +91,7 @@ export default function LoginPage() {
               type="password"
               required
               autoComplete="current-password"
-              maxLength={20}
+              maxLength={CLAVE_MAXIMO}
             />
           </GrupoCampos>
 

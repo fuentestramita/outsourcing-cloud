@@ -22,6 +22,7 @@ Estados: ✅ probado por el usuario · 🟨 hecho, falta aplicar scripts o revis
 | Propuestas y Contratos | [propuestas-contratos.md](propuestas-contratos.md) | `lstPropuestas`, `frmPropuestas`, `lstContratos`, `frmContratos` | 003, 004 | ✅ Propuestas · 🟨 Contratos |
 | Control de entregas | [control-entregas.md](control-entregas.md) | `lstControlEntregas` | 005 | 🟨 |
 | PDF Entrega | [pdf-entrega.md](pdf-entrega.md) | `lstPDFEntrega` | — | 🟨 |
+| Claves con hash y Cambio de Clave | [cambio-clave.md](cambio-clave.md) | `CambioClave.asp`, `spLogin` | 058 | 🟨 |
 | Certificados Leasing, Copec y TAG | [certificados.md](certificados.md) | `CertificadoLeasing`, `CertificadoLeasingCopec`, `CertificadoTAG` | 048 | 🟨 |
 | Formularios impresos (Solicitudes, TGR23, Alzamiento, Mera Tenencia) | [impresos.md](impresos.md) | `printSolicitud`, `printSolicitudTransfer`, `printTGR23`, `printAlzamientoTransferencia`, `printAlzamiento`, `printSolicitudMeraTenencia` | 049, 050 | 🟨 |
 | Liquidaciones y Facturas | [liquidaciones-facturas.md](liquidaciones-facturas.md) | `lstLiquidaciones`, `frmLiquidaciones`, `lstCargaFacturas`, `frmCargaFacturas` | 006 | 🟨 |
@@ -51,7 +52,7 @@ Estados: ✅ probado por el usuario · 🟨 hecho, falta aplicar scripts o revis
 | Agregar a las listas (botones "?") | [listas.md](listas.md) | `ajaxInsertValorCombo` | 054 | 🟨 |
 | Formulario Primera Inscripción | [primera-inscripcion.md](primera-inscripcion.md) | `frmPrimeraInscripcion` | 045 | 🟨 |
 | Formulario Transferencia | [transferencia.md](transferencia.md) | `frmTransferencia` | 046 | 🟨 |
-| Formulario Transferencia a Banco | [transferencia-banco.md](transferencia-banco.md) | `frmTransferenciaBanco` | 056 | 🟨 |
+| Formulario Transferencia a Banco | [transferencia-banco.md](transferencia-banco.md) | `frmTransferenciaBanco` | 056, 057 | 🟨 |
 | Entregas (4 pantallas) | [entregas.md](entregas.md) | `vwListadoEntrega`, `vwListadoEntregaTR`, `vwListadoEntregaTRBco`, `vwListadoEntregaRI` | 047 | 🟨 |
 | Archivos (descarga de PDF) | [archivos.md](archivos.md) | `FileExists` y enlaces `./PDFS/…` de cada página; `api-file` v2 (C#) | — | 🟨 Formularios, listados, PDF Entrega y Genera DVD hechos; `api-file` v2 publicado; falta publicar el ZIP de Genera DVD |
 
@@ -66,5 +67,5 @@ Afecta a varios módulos; cada ficha la menciona cuando le toca.
 | Rate limit en memoria | Sirve con una sola instancia. | Almacén compartido (Redis) al desplegar en Azure. |
 | ~~Formato de fecha de la sesión~~ | **Resuelto (2026-12-17):** el pool de la API abre cada conexión con `dateFormat: 'dmy'` (`api/src/db/pool.ts`), como la sesión en español del ASP; probado con el usuario de la API (`05/12/2026` → 5 de diciembre). Antes el driver usaba `mdy` y los SP originales que guardan o comparan textos `dd/mm/aaaa` sin estilo 103 fallaban con días mayores que 12 o invertían día y mes (casos vistos: `spListadoDespachoCorreo` y `FechaPadron`/`FechaEntregaValija` en `spInsertTransferenciaBanco`). El `SET DATEFORMAT dmy` de `spListadoDespachoCorreo_v2` queda, sin efecto. | En los `_v2` nuevos, no usar literales `aaaa-mm-dd` con `datetime` (en `dmy` se leen como año-día-mes); usar `aaaammdd` o `CONVERT(…, 103)`. |
 | Scripts sin aplicar | 014–022 según el estado de cada módulo; 023–037 aplicados y probados en lectura (2026-12-15 y 16); 038 y 039 aplicados y probados en lectura (039 aplicado por Claude); 040 a 047 aplicados por Claude. | El usuario los aplica y prueba en la UI. |
-| Contraseñas en texto plano | `spLogin` compara la clave tal cual. | Decisión pendiente `CLAUDE.md` §9.2. |
+| Contraseñas en texto plano | El sistema nuevo usa hash argon2id ([cambio-clave.md](cambio-clave.md)). `Users.password` sigue en texto plano para el ASP. | Vaciarla al apagar el ASP. |
 | Pruebas ASP vs nuevo | No hay comparación automática de resultados. | Fase 4. |

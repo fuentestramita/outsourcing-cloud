@@ -31,7 +31,29 @@ const users: Record<string, { clave: string; row: Record<string, unknown> }> = {
 
 function setup() {
   const schedule = { allowed: true };
+  const hashes = new Map<number, { ClaveHash: string; IgnoraMayusculas: boolean }>();
   const fake = createFakeDb({
+    spLogin_v2: ({ Usuario }) => {
+      const user = users[String(Usuario)];
+      if (!user) return [];
+      return [
+        {
+          ...user.row,
+          ClaveHash: null,
+          IgnoraMayusculas: null,
+          ...hashes.get(Number(user.row.UserID)),
+          EnHorario: schedule.allowed,
+        },
+      ];
+    },
+    spGuardaClaveHash_v2: ({ UserID, ClaveHash, IgnoraMayusculas, SoloSiFalta }) => {
+      if (SoloSiFalta && hashes.has(Number(UserID))) return { output: { Status: 0 } };
+      hashes.set(Number(UserID), {
+        ClaveHash: String(ClaveHash),
+        IgnoraMayusculas: IgnoraMayusculas === true,
+      });
+      return { output: { Status: 1 } };
+    },
     spLogin: ({ Usuario, Clave }) => {
       const user = users[String(Usuario)];
       return user && user.clave === Clave ? [user.row] : [];
@@ -50,7 +72,7 @@ function setup() {
     db: fake.executor,
     isDatabaseReady: () => true,
   });
-  return { app, fake, schedule };
+  return { app, fake, schedule, hashes };
 }
 
 type Ctx = ReturnType<typeof setup>;
@@ -158,6 +180,66 @@ describe('POST /api/auth/login', () => {
     const res = await login(ctx.app, '11.111.111-1', 'secreta');
     expect(res.status).toBe(429);
     expect(res.body.error.code).toBe('TOO_MANY_REQUESTS');
+  });
+});
+
+describe('password hashes', () => {
+  let ctx: Ctx;
+  beforeEach(() => {
+    ctx = setup();
+  });
+
+  const textoPlano = () => ctx.fake.calls.filter((c) => c.proc === 'spLogin').length;
+  const cambiar = (cookie: string, claveActual: string, claveNueva: string) =>
+    request(ctx.app)
+      .put('/api/auth/clave')
+      .set(CSRF)
+      .set('Cookie', cookie)
+      .send({ claveActual, claveNueva });
+
+  it('stores the hash at the first login and then uses only the hash, without case', async () => {
+    expect((await login(ctx.app)).status).toBe(200);
+    expect(ctx.hashes.get(5)?.ClaveHash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
+    expect(ctx.hashes.get(5)?.IgnoraMayusculas).toBe(true);
+
+    expect((await login(ctx.app, '11.111.111-1', 'SecretA')).status).toBe(200);
+    expect((await login(ctx.app, '11.111.111-1', 'otra')).status).toBe(401);
+    expect(textoPlano()).toBe(1);
+  });
+
+  it('does not store a hash when the login fails', async () => {
+    await login(ctx.app, '11.111.111-1', 'mala');
+    await login(ctx.app, '33.333.333-3', 'secreta');
+    expect(ctx.hashes.size).toBe(0);
+  });
+
+  it('applies the schedule to a user with a hash', async () => {
+    await login(ctx.app);
+    ctx.schedule.allowed = false;
+    expect((await login(ctx.app)).status).toBe(401);
+  });
+
+  it('changes the password: the old one stops working, also the plain text one of Users', async () => {
+    const cookie = sessionCookie(await login(ctx.app));
+    expect((await cambiar(cookie, 'secreta', 'Nueva-clave-1')).status).toBe(204);
+    expect(ctx.hashes.get(5)?.IgnoraMayusculas).toBe(false);
+
+    expect((await login(ctx.app, '11.111.111-1', 'secreta')).status).toBe(401);
+    expect((await login(ctx.app, '11.111.111-1', 'nueva-clave-1')).status).toBe(401);
+    expect((await login(ctx.app, '11.111.111-1', 'Nueva-clave-1')).status).toBe(200);
+  });
+
+  it('refuses a wrong current password (limited), a short or equal new one, and no session', async () => {
+    const cookie = sessionCookie(await login(ctx.app));
+    const mala = await cambiar(cookie, 'mala', 'Nueva-clave-1');
+    expect(mala.status).toBe(400);
+    expect(mala.body.error.details[0].path).toBe('body.claveActual');
+    const corta = await cambiar(cookie, 'secreta', 'corta');
+    expect(corta.body.error.details[0].path).toBe('body.claveNueva');
+    expect((await cambiar(cookie, 'misma-clave', 'misma-clave')).status).toBe(400);
+    for (let i = 0; i < 2; i++) await cambiar(cookie, 'mala', 'Nueva-clave-1');
+    expect((await cambiar(cookie, 'secreta', 'Nueva-clave-1')).status).toBe(429);
+    expect((await cambiar('', 'secreta', 'Nueva-clave-1')).status).toBe(401);
   });
 });
 
